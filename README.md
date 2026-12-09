@@ -24,6 +24,28 @@ Region, window and fullscreen captures are verified on niri 26.04.
 Every capture opens the annotation editor directly, so annotations, crop,
 save and clipboard copy work without a compositor plugin.
 
+## Install (pre-built binaries)
+
+```sh
+# Install latest release
+curl -fsSL https://raw.githubusercontent.com/tm0090/NiriCapture/main/install.sh | bash
+
+# Install to custom prefix
+PREFIX=/usr/local curl -fsSL https://raw.githubusercontent.com/tm0090/NiriCapture/main/install.sh | bash
+
+# Update to latest
+curl -fsSL https://raw.githubusercontent.com/tm0090/NiriCapture/main/install.sh | bash
+
+# Uninstall
+curl -fsSL https://raw.githubusercontent.com/tm0090/NiriCapture/main/install.sh | bash -s -- --uninstall
+```
+
+The script installs `niricapture` and `niricapture-ui` to `~/.local/bin` (or `$PREFIX/bin`). Add it to your PATH if needed:
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
 ## Requirements
 
 - niri with `niri msg` available
@@ -31,7 +53,7 @@ save and clipboard copy work without a compositor plugin.
 - Qt 6 (Widgets, Gui, Svg, DBus, Network)
 - LayerShellQt 6
 - OpenCV
-- CMake 3.19+ and Ninja
+- CMake 3.19+ and Ninja (only for building from source)
 
 On Fedora the runtime dependency that is easy to miss is `layer-shell-qt`:
 
@@ -39,7 +61,7 @@ On Fedora the runtime dependency that is easy to miss is `layer-shell-qt`:
 sudo dnf install layer-shell-qt grim wl-clipboard
 ```
 
-## Build
+## Build from source
 
 ```sh
 cmake -S . -B build -G Ninja \
