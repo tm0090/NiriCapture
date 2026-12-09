@@ -1,6 +1,6 @@
 # Issue 29: follow-up test failures
 
-Evidence was checked against all discussion in [issue 29](https://github.com/gfhdhytghd/NiriCapture/issues/29)
+Evidence was checked against all discussion in [issue 29](https://github.com/tm0090/NiriCapture/issues/29)
 through 2026-10-04, starting from `bb9ab93`.
 
 ## Findings

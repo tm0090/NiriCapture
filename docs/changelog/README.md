@@ -33,14 +33,14 @@ When publishing a release:
    ```
 
    Copy `published_at` exactly from GitHub:
-   `gh api repos/gfhdhytghd/NiriCapture/releases/tags/<tag> --jq .published_at`.
+   `gh api repos/tm0090/NiriCapture/releases/tags/<tag> --jq .published_at`.
 3. Set `unreleased.since` to the new tag and reset its sections, or delete the
    `unreleased` object if there are no pending changes.
 4. Regenerate and verify:
 
    ```sh
    python3 docs/changelog/build.py
-   gh api repos/gfhdhytghd/NiriCapture/releases --paginate \
+   gh api repos/tm0090/NiriCapture/releases --paginate \
      | python3 docs/changelog/build.py --verify-github -
    ```
 

@@ -4,7 +4,7 @@
 Usage:
   python3 docs/changelog/build.py            # write docs/index.html
   python3 docs/changelog/build.py --check    # fail if docs/index.html is stale
-  gh api repos/gfhdhytghd/NiriCapture/releases --paginate \
+  gh api repos/tm0090/NiriCapture/releases --paginate \
     | python3 docs/changelog/build.py --verify-github -
 
 Only the Python standard library is required.
