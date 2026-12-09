@@ -1,0 +1,2 @@
+11a2c14a66f225ce0e2fb5fd2e6e96aa88c808cd279dab7ffac1f8361efe61f2  niricapture-linux-x86_64
+fab3e22d777885676cdcf3a462e1bfe2110e362e2e25759098e020acb2cb2cf7  niricapture-ui-linux-x86_64

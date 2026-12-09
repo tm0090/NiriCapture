@@ -371,7 +371,12 @@ void printUsage() {
         "  --cursor            Include the mouse cursor\n"
         "  --ui PATH           Path to the UI helper\n"
         "  --dry-run           Print the session JSON instead of launching\n"
+        "  --version           Show version\n"
         "  -h, --help          Show this help\n";
+}
+
+void printVersion() {
+    std::cout << "niricapture " NIRICAPTURE_VERSION "\n";
 }
 
 } // namespace
@@ -389,6 +394,10 @@ int main(int argc, char** argv) {
         const std::string arg = argv[i];
         if (arg == "-h" || arg == "--help") {
             printUsage();
+            return 0;
+        }
+        if (arg == "--version") {
+            printVersion();
             return 0;
         }
         if (arg == "--output" && i + 1 < argc) {
