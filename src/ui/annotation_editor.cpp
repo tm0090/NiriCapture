@@ -768,7 +768,7 @@ class AnnotationCanvas final : public QWidget {
         const QRect damage = changedInkDamage(before, after, base, scrollLayout);
         QWidget::update(imageTransform().mapRect(QRectF(damage)).toAlignedRect().adjusted(-8,-8,8,8));
     }
-    Tool tool = Tool::Rectangle;
+    Tool tool = Tool::Pen;
     Variant variant = Variant::Outline;
     QColor color = QColor("#ff5252");
     qreal strokeWidth = 4.0;
