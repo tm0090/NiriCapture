@@ -880,6 +880,18 @@ QImage loadRawRgba(const QString& path, int width, int height, bool topDown, qin
         }
         return image;
     };
+    if (format == "png") {
+        if (!hyprcapture::ui::isPrivateRuntimeFile(path, kMaxArtifactBytes))
+            return {};
+        QImage png;
+        if (!png.load(path) || png.isNull() || png.width() > kMaxArtifactDimension || png.height() > kMaxArtifactDimension)
+            return {};
+        const qint64 bytes = png.sizeInBytes();
+        if (bytes <= 0 || bytes > remainingSessionBytes)
+            return {};
+        remainingSessionBytes -= bytes;
+        return finish(png.convertToFormat(QImage::Format_RGBA8888));
+    }
     if (expected <= 0 || expected > kMaxArtifactBytes || expected > remainingSessionBytes || !hyprcapture::ui::isPrivateRuntimeFile(path, expected) ||
         !file.open(QIODevice::ReadOnly))
         return {};
@@ -2087,6 +2099,7 @@ void CaptureOverlay::buildToolbar() {
 
 
 
+#ifndef HYPRCAPTURE_NIRI_ONLY
     m_recordToggle = new QPushButton(m_toolbar);
     m_recordToggle->setObjectName(m_recordActive ? "recordActiveButton" : "recordToggleButton");
     m_recordToggle->setFlat(true);
@@ -2124,6 +2137,7 @@ void CaptureOverlay::buildToolbar() {
         updateStatus();
         update();
     });
+#endif
 
     auto* cancel = new QPushButton(m_toolbar);
     cancel->setObjectName("captureCancel");
@@ -2528,6 +2542,12 @@ void CaptureOverlay::beginPendingConfirm(hyprcapture::CaptureMode mode) {
     }
 
     m_mode = mode;
+#ifdef HYPRCAPTURE_NIRI_ONLY
+    // Niri has no compositor plugin to freeze and stream captures, so every
+    // target opens the annotation editor directly.
+    beginInPlaceEdit();
+    return;
+#endif
     if(m_scrollSessionVersion>=1 && !m_record && !m_recordActive) { beginInPlaceEdit(); return; }
     m_pendingConfirm = true;
     m_confirmDragMode = ConfirmDragMode::None;
@@ -4628,11 +4648,11 @@ void CaptureOverlay::updateStatus() {
     };
     const auto setMissingWindowCaptureStatus = [&] {
         if (!m_sessionDecoded)
-            setStatusText("open via hyprcapture dispatcher");
+            setStatusText("open via niricap");
         else if (m_sessionMonitorCount == 0 && m_sessionWindowCount == 0)
-            setStatusText("plugin reload needed");
+            setStatusText("capture data unavailable");
         else if (m_sessionWindowCount > 0)
-            setStatusText("window artifact failed");
+            setStatusText("window capture failed");
         else
             setStatusText("no visible windows");
     };
@@ -5677,6 +5697,12 @@ void CaptureOverlay::pinInPlaceImage() {
 void CaptureOverlay::finishCapture() {
     if (m_finishing || m_scrolling)
         return;
+#ifdef HYPRCAPTURE_NIRI_ONLY
+    // Niri captures are static artifacts; always enter the editor so users can
+    // annotate, crop, save and copy on the fly.
+    beginInPlaceEdit();
+    return;
+#endif
     if (m_defaults.inPlaceEditToolbar && !m_record && !m_recordActive) {
         beginInPlaceEdit();
         return;

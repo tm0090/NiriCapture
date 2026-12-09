@@ -75,9 +75,9 @@ bool SessionLockGuard::cancelled() {
         // Its original capture channel must retain that cancellation too.
         if (bytes == 6 && std::memcmp(command, "cancel", 6) == 0) { m_captureCancelled = true; cancel(); }
     }
-    if (!m_cancelled) {
+    if (!m_cancelled && m_fd >= 0) {
         char state[16];
-        const auto bytes = m_fd < 0 ? 0 : recv(m_fd, state, sizeof(state), MSG_PEEK | MSG_DONTWAIT);
+        const auto bytes = recv(m_fd, state, sizeof(state), MSG_PEEK | MSG_DONTWAIT);
         // Any packet after the handshake, EOF, or error closes the helper.
         if (bytes >= 0 || (errno != EAGAIN && errno != EWOULDBLOCK && errno != EINTR)) cancel();
     }

@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 
 option(BUILD_TESTING "Build the optional HyprCapture test suite" OFF)
+option(HYPRCAPTURE_NIRI_ONLY "Build only the Niri screenshot stack (no Hyprland plugin or shot helper)" ON)
 include(CTest)
 include(GNUInstallDirs)
 
@@ -34,10 +35,12 @@ add_compile_options(
   --no-gnu-unique
 )
 
-add_executable(hyprcapture-shot src/shot/main.cpp)
-set_target_properties(hyprcapture-shot PROPERTIES AUTOMOC OFF)
-target_include_directories(hyprcapture-shot PRIVATE src)
-install(TARGETS hyprcapture-shot RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+if(NOT HYPRCAPTURE_NIRI_ONLY)
+  add_executable(hyprcapture-shot src/shot/main.cpp)
+  set_target_properties(hyprcapture-shot PROPERTIES AUTOMOC OFF)
+  target_include_directories(hyprcapture-shot PRIVATE src)
+  install(TARGETS hyprcapture-shot RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()
 
 include(cmake/Ocr.cmake)
 # Native HDR presentation is independent of the SDR Qt raster backing store.
@@ -121,6 +124,7 @@ foreach(HYPRLAND_INCLUDE_DIR IN LISTS HYPRLAND_INCLUDE_DIRS)
 endforeach()
 list(REMOVE_DUPLICATES HYPRLAND_DERIVED_INCLUDE_DIRS)
 
+if(NOT HYPRCAPTURE_NIRI_ONLY)
 add_library(hyprcapture SHARED
   src/plugin/audio_session.cpp
   src/plugin/main.cpp
@@ -151,6 +155,7 @@ target_link_directories(hyprcapture PRIVATE ${HYPR_DEPS_LIBRARY_DIRS} ${LUA_LIBR
 target_link_libraries(hyprcapture PRIVATE ${HYPR_DEPS_LIBRARIES} ${LUA_LIBRARIES} nlohmann_json::nlohmann_json)
 target_link_libraries(hyprcapture PRIVATE PkgConfig::FFMPEG_MUX)
 target_link_options(hyprcapture PRIVATE -Wl,-z,relro -Wl,-z,now -Wl,-z,noexecstack)
+endif()
 
 add_executable(hyprcapture-ui
   src/audio/helper.cpp
@@ -161,8 +166,6 @@ add_executable(hyprcapture-ui
   src/ui/clipboard_utils.cpp
   src/ui/capture_overlay.cpp
   src/ui/scroll_stitcher.cpp
-  src/plugin/window_stream.cpp
-  src/ui/scroll_capture.cpp
   src/ui/annotation_editor.cpp
   src/ui/pinned_image.cpp
   src/ui/i18n.cpp
@@ -178,11 +181,19 @@ add_executable(hyprcapture-ui
 )
 
 target_include_directories(hyprcapture-ui PRIVATE src)
+if(HYPRCAPTURE_NIRI_ONLY)
+  target_sources(hyprcapture-ui PRIVATE src/ui/scroll_capture.hpp src/ui/scroll_capture_niri.cpp)
+else()
+  target_sources(hyprcapture-ui PRIVATE src/ui/scroll_capture.cpp src/plugin/window_stream.cpp)
+endif()
 target_include_directories(hyprcapture-ui PRIVATE ${GIO_INCLUDE_DIRS})
 target_link_directories(hyprcapture-ui PRIVATE ${GIO_LIBRARY_DIRS})
 target_link_libraries(hyprcapture-ui PRIVATE ${OpenCV_LIBS} Qt6::Network Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Svg Qt6::DBus LayerShellQt::Interface nlohmann_json::nlohmann_json)
 target_link_libraries(hyprcapture-ui PRIVATE ${GIO_LIBRARIES} PkgConfig::PULSE PkgConfig::PIPEWIRE)
 target_link_options(hyprcapture-ui PRIVATE -Wl,-z,relro -Wl,-z,now -Wl,-z,noexecstack)
+if(HYPRCAPTURE_NIRI_ONLY)
+  target_compile_definitions(hyprcapture-ui PRIVATE HYPRCAPTURE_NIRI_ONLY=1)
+endif()
 
 # Optional inference stays outside the compositor and UI. No TensorFlow headers
 # are needed here; the pinned CPU runtime is loaded through its stable C ABI.
@@ -642,8 +653,16 @@ if(BUILD_TESTING)
 
 endif()
 
-install(TARGETS hyprcapture LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+if(NOT HYPRCAPTURE_NIRI_ONLY)
+  install(TARGETS hyprcapture LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+endif()
 install(TARGETS hyprcapture-ui RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+add_executable(niricap src/niri/main.cpp)
+target_include_directories(niricap PRIVATE src)
+target_link_libraries(niricap PRIVATE nlohmann_json::nlohmann_json)
+target_link_options(niricap PRIVATE -Wl,-z,relro -Wl,-z,now -Wl,-z,noexecstack)
+install(TARGETS niricap RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(DIRECTORY resources/licenses/ DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/hyprcapture)
 
 get_property(hdr_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)

@@ -1007,11 +1007,14 @@ int main(int argc, char** argv) {
         {"record-active", "Show recording controls as active."},
     });
     parser.process(app);
-    hyprcapture::ui::SessionLockGuard sessionLock(hyprcapture::ui::SessionLockGuard::connectToCompositor());
-    if (sessionLock.cancelled()) {
+    const int sessionLockFd = hyprcapture::ui::SessionLockGuard::connectToCompositor();
+    hyprcapture::ui::SessionLockGuard sessionLock(sessionLockFd);
+#ifndef HYPRCAPTURE_NIRI_ONLY
+    if (sessionLockFd < 0 || sessionLock.cancelled()) {
         qWarning("HyprCapture: unlocked compositor connection required");
         return 1;
     }
+#endif
     if (hyprcapture::ui::shotResultEnabled())
         hyprcapture::ui::setShotCancellationCheck([&] { return sessionLock.cancelled(); });
     hyprcapture::ui::installUiTranslations(parser.value("language"));
