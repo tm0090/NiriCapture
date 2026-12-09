@@ -8,6 +8,15 @@ REPO="tm0090/NiriCapture"
 BINARIES=("niricapture" "niricapture-ui")
 DEFAULT_PREFIX="${HOME}/.local"
 
+# Use /dev/tty for interactive input when stdin is piped
+if [[ -t 0 ]]; then
+    TTY="/dev/stdin"
+elif [[ -c /dev/tty ]]; then
+    TTY="/dev/tty"
+else
+    TTY="/dev/stdin"
+fi
+
 # Colors
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -22,6 +31,7 @@ info() { printf "${BLUE}${BOLD}-->${NC} %s\n" "$*"; }
 warn() { printf "${YELLOW}${BOLD}!!${NC} %s\n" "$*" >&2; }
 err() { printf "${RED}${BOLD}xx${NC} %s\n" "$*" >&2; exit 1; }
 prompt() { printf "${CYAN}${BOLD}??${NC} %s " "$*"; }
+read_tty() { read -r "$@" < "$TTY"; }
 
 # --- Distro detection ---
 detect_distro() {
@@ -86,8 +96,15 @@ resolve_prefix() {
 
 # --- Version handling ---
 get_latest_version() {
-    curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" \
-        | grep -o '"tag_name": *"[^"]*"' | cut -d'"' -f4
+    # Try GitHub API first (rate limited), fall back to releases page
+    local ver
+    ver=$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" 2>/dev/null \
+        | grep -o '"tag_name": *"[^"]*"' | cut -d'"' -f4)
+    if [[ -z "$ver" ]]; then
+        ver=$(curl -fsSL "https://github.com/${REPO}/releases/latest" 2>/dev/null \
+            | grep -o 'tag/[^"]*' | head -1 | cut -d'/' -f2)
+    fi
+    echo "$ver"
 }
 
 get_installed_version() {
@@ -113,7 +130,7 @@ install_runtime_deps() {
     info "Runtime dependencies for $DISTRO_NAME: $pkgs"
     if [[ $skip_prompt -eq 0 ]]; then
         prompt "Install them now? [Y/n] "
-        read -r ans
+        read_tty ans
         [[ "${ans,,}" =~ ^(n|no)$ ]] && { warn "Skipping dependency installation. Build may fail."; return; }
     else
         log "Auto-installing dependencies (non-interactive)..."
@@ -131,7 +148,7 @@ install_build_deps() {
 
     info "Build dependencies: $pkgs"
     prompt "Install them now? [Y/n] "
-    read -r ans
+    read_tty ans
     [[ "${ans,,}" =~ ^(n|no)$ ]] && { warn "Skipping build dependency installation."; return; }
 
     log "Installing build dependencies..."
@@ -189,7 +206,7 @@ uninstall_niricapture() {
     # Config dir
     if [[ -d "${HOME}/.config/niricapture" ]]; then
         prompt "Remove config directory ~/.config/niricapture? [y/N] "
-        read -r ans
+        read_tty ans
         if [[ "${ans,,}" =~ ^(y|yes)$ ]]; then
             rm -rf "${HOME}/.config/niricapture"
             log "Removed ~/.config/niricapture"
@@ -199,7 +216,7 @@ uninstall_niricapture() {
     # Runtime dir
     if [[ -d "/dev/shm/niricapture-${UID}" ]]; then
         prompt "Remove runtime directory /dev/shm/niricapture-${UID}? [y/N] "
-        read -r ans
+        read_tty ans
         if [[ "${ans,,}" =~ ^(y|yes)$ ]]; then
             rm -rf "/dev/shm/niricapture-${UID}"
             log "Removed /dev/shm/niricapture-${UID}"
@@ -263,7 +280,7 @@ main() {
     while true; do
         show_menu
         prompt "Select option [1-4]: "
-        read -r choice
+        read_tty choice
         case "$choice" in
             1)
                 # Install/Update
@@ -276,14 +293,14 @@ main() {
                 if [[ "$installed_ver" != "none" && "$installed_ver" == "$latest_ver" ]]; then
                     info "Already at latest version (${latest_ver})."
                     prompt "Reinstall anyway? [y/N] "
-                    read -r ans
+                    read_tty ans
                     [[ ! "${ans,,}" =~ ^(y|yes)$ ]] && continue
                 fi
 
                 download_and_install "$latest_ver"
                 check_and_suggest_path
                 prompt "Press Enter to continue..."
-                read -r
+                read_tty
                 ;;
             2)
                 # Uninstall
@@ -292,19 +309,19 @@ main() {
                     info "NiriCapture is not installed."
                 else
                     prompt "Uninstall NiriCapture ${installed_ver}? [y/N] "
-                    read -r ans
+                    read_tty ans
                     if [[ "${ans,,}" =~ ^(y|yes)$ ]]; then
                         uninstall_niricapture
                     fi
                 fi
                 prompt "Press Enter to continue..."
-                read -r
+                read_tty
                 ;;
             3)
                 # Build deps
                 install_build_deps "$mgr"
                 prompt "Press Enter to continue..."
-                read -r
+                read_tty
                 ;;
             4)
                 log "Goodbye!"
