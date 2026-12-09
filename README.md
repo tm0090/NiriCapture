@@ -24,24 +24,33 @@ Region, window and fullscreen captures are verified on niri 26.04.
 Every capture opens the annotation editor directly, so annotations, crop,
 save and clipboard copy work without a compositor plugin.
 
-## Install (pre-built binaries)
+## Install (interactive)
 
 ```sh
-# Install latest release
-curl -fsSL https://raw.githubusercontent.com/tm0090/NiriCapture/main/install.sh | bash
-
-# Install to custom prefix
-PREFIX=/usr/local curl -fsSL https://raw.githubusercontent.com/tm0090/NiriCapture/main/install.sh | bash
-
-# Update to latest
-curl -fsSL https://raw.githubusercontent.com/tm0090/NiriCapture/main/install.sh | bash
-
-# Uninstall
-curl -fsSL https://raw.githubusercontent.com/tm0090/NiriCapture/main/install.sh | bash -s -- --uninstall
+# Interactive installer (detects distro, installs deps, checks updates, uninstalls)
+curl -fsSL https://raw.githubusercontent.com/tm0090/NiriCapture/main/install-interactive.sh | bash
 ```
 
-The script installs `niricapture` and `niricapture-ui` to `~/.local/bin` (or `$PREFIX/bin`). Add it to your PATH if needed:
+The interactive installer:
+- Detects Arch/Fedora (others easily extensible)
+- Prompts to install runtime dependencies (grim, wl-clipboard, Qt6, LayerShellQt, OpenCV)
+- Checks for existing installation and offers update if newer version available
+- Installs to `~/.local/bin` (or `$PREFIX/bin` if set)
+- Supports clean uninstall (binaries + optional config/runtime dirs)
 
+Non-interactive usage:
+```sh
+# Install/update without prompts
+./install-interactive.sh --install
+
+# Uninstall
+./install-interactive.sh --uninstall
+
+# Install build dependencies (for building from source)
+./install-interactive.sh --build-deps
+```
+
+Add to PATH if needed:
 ```sh
 export PATH="$HOME/.local/bin:$PATH"
 ```
