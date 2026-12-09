@@ -101,8 +101,8 @@ get_latest_version() {
     ver=$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" 2>/dev/null \
         | grep -o '"tag_name": *"[^"]*"' | cut -d'"' -f4)
     if [[ -z "$ver" ]]; then
-        ver=$(curl -fsSL "https://github.com/${REPO}/releases/latest" 2>/dev/null \
-            | grep -o 'tag/[^"]*' | head -1 | cut -d'/' -f2)
+        ver=$(curl -fsSL "https://github.com/${REPO}/releases" 2>/dev/null \
+            | grep -o 'v[0-9]\+\.[0-9]\+\.[0-9]\+-niri' | head -1)
     fi
     echo "$ver"
 }
