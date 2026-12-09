@@ -1,7 +1,7 @@
 // Niri screenshot launcher.
 //
 // Queries the running niri compositor, builds a CaptureSession matching the
-// shared protocol, and launches hyprcapture-ui with it. All annotation,
+// shared protocol, and launches niricapture-ui with it. All annotation,
 // save, clipboard, thumbnail and OCR behaviour lives in the UI; this helper
 // only provides the Niri-specific capture metadata.
 
@@ -196,7 +196,7 @@ std::string makeSessionId() {
 
 std::string runtimeRoot() {
     for (const auto* base : {"/dev/shm", "/tmp"}) {
-        const auto path = std::string(base) + "/hyprcapture-" + std::to_string(geteuid());
+        const auto path = std::string(base) + "/niricapture-" + std::to_string(geteuid());
         if (mkdir(path.c_str(), 0700) < 0 && errno != EEXIST)
             continue;
         struct stat st {};
@@ -276,17 +276,17 @@ std::optional<WindowInfo> pickWindow() {
 std::string uiPath(const std::string& overridePath) {
     if (!overridePath.empty())
         return overridePath;
-    if (const char* env = std::getenv("HYPRCAPTURE_UI"); env && *env)
+    if (const char* env = std::getenv("NIRICAPTURE_UI"); env && *env)
         return env;
 
     std::error_code error;
     const auto self = fs::read_symlink("/proc/self/exe", error);
     if (!error) {
-        const auto sibling = self.parent_path() / "hyprcapture-ui";
+        const auto sibling = self.parent_path() / "niricapture-ui";
         if (fs::exists(sibling, error))
             return sibling.string();
     }
-    return "hyprcapture-ui";
+    return "niricapture-ui";
 }
 
 int launchUi(const std::string& ui, const Json& session, bool dryRun) {
@@ -304,7 +304,7 @@ int launchUi(const std::string& ui, const Json& session, bool dryRun) {
     argv.push_back(nullptr);
 
     execvp(ui.c_str(), argv.data());
-    std::cerr << "niricap: failed to launch " << ui << ": " << std::strerror(errno) << '\n';
+    std::cerr << "niricapture: failed to launch " << ui << ": " << std::strerror(errno) << '\n';
     return 1;
 }
 
@@ -357,7 +357,7 @@ Json sessionJson(const std::string& mode, const std::string& overlayScope, const
 
 void printUsage() {
     std::cerr <<
-        "Usage: niricap [region|fullscreen|window|scroll] [options]\n"
+        "Usage: niricapture [region|fullscreen|window|scroll] [options]\n"
         "\n"
         "Commands:\n"
         "  region       Select a screen region (default)\n"
@@ -402,7 +402,7 @@ int main(int argc, char** argv) {
         } else if (arg == "--dry-run") {
             dryRun = true;
         } else if (!arg.empty() && arg[0] == '-') {
-            std::cerr << "niricap: unknown option " << arg << '\n';
+            std::cerr << "niricapture: unknown option " << arg << '\n';
             printUsage();
             return 2;
         } else {
@@ -413,19 +413,19 @@ int main(int argc, char** argv) {
         command = positional.front();
 
     if (command != "region" && command != "fullscreen" && command != "window" && command != "scroll") {
-        std::cerr << "niricap: unknown command " << command << '\n';
+        std::cerr << "niricapture: unknown command " << command << '\n';
         printUsage();
         return 2;
     }
     if (command == "scroll") {
-        std::cerr << "niricap: scrolling capture is not implemented yet\n";
+        std::cerr << "niricapture: scrolling capture is not implemented yet\n";
         return 2;
     }
 
     if (currentOutput) {
         const auto focused = focusedOutputName();
         if (!focused) {
-            std::cerr << "niricap: could not determine the focused output\n";
+            std::cerr << "niricapture: could not determine the focused output\n";
             return 1;
         }
         outputName = *focused;
@@ -433,7 +433,7 @@ int main(int argc, char** argv) {
 
     auto outputs = queryOutputs();
     if (outputs.empty()) {
-        std::cerr << "niricap: no outputs reported by niri (is NIRI_SOCKET set?)\n";
+        std::cerr << "niricapture: no outputs reported by niri (is NIRI_SOCKET set?)\n";
         return 1;
     }
     if (!outputName.empty()) {
@@ -441,7 +441,7 @@ int main(int argc, char** argv) {
             return output.name == outputName;
         });
         if (found == outputs.end()) {
-            std::cerr << "niricap: unknown output " << outputName << '\n';
+            std::cerr << "niricapture: unknown output " << outputName << '\n';
             return 1;
         }
         const OutputInfo selected = *found;
@@ -454,26 +454,26 @@ int main(int argc, char** argv) {
     if (command == "window") {
         const auto window = pickWindow();
         if (!window) {
-            std::cerr << "niricap: no window selected\n";
+            std::cerr << "niricapture: no window selected\n";
             return 1;
         }
 
-        const auto path = runtimeFile("niricap-window", ".png");
+        const auto path = runtimeFile("niricapture-window", ".png");
         if (path.empty()) {
-            std::cerr << "niricap: no private runtime directory available\n";
+            std::cerr << "niricapture: no private runtime directory available\n";
             return 1;
         }
         const auto capture = "niri msg action screenshot-window --id " + std::to_string(window->id) +
             " --path '" + path + "' -d true -p " + std::string(includeCursor ? "true" : "false");
         const int status = std::system(capture.c_str());
         if (status != 0) {
-            std::cerr << "niricap: niri window capture failed\n";
+            std::cerr << "niricapture: niri window capture failed\n";
             return 1;
         }
 
         auto [imageWidth, imageHeight] = waitForPng(path);
         if (imageWidth <= 0 || imageHeight <= 0) {
-            std::cerr << "niricap: niri did not write a window image\n";
+            std::cerr << "niricapture: niri did not write a window image\n";
             return 1;
         }
         const int logicalWidth = window->logicalWidth > 0 ? window->logicalWidth : imageWidth;

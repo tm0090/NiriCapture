@@ -33,10 +33,10 @@ For illustration, a 1280×720 outer capture rectangle on a 3840×2160 output now
 ## Reproduce automated validation
 
 ```sh
-cmake -S . -B /tmp/hyprcapture-check -DCMAKE_BUILD_TYPE=RelWithDebInfo -DHYPRCAPTURE_GPU_EXPORT_TEST=ON
-cmake --build /tmp/hyprcapture-check -j 4
-ctest --test-dir /tmp/hyprcapture-check --output-on-failure
-/tmp/hyprcapture-check/hyprcapture-window-gpu-export-test
+cmake -S . -B /tmp/niricapture-check -DCMAKE_BUILD_TYPE=RelWithDebInfo -DNIRICAPTURE_GPU_EXPORT_TEST=ON
+cmake --build /tmp/niricapture-check -j 4
+ctest --test-dir /tmp/niricapture-check --output-on-failure
+/tmp/niricapture-check/niricapture-window-gpu-export-test
 ```
 
 Use the matching Hyprland SDK/pkg-config path when multiple header installations exist. The optional EGL test requires DMA-BUF export/import and native-fence support; failing to initialize that test is not proof of a compositor regression.

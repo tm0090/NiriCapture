@@ -6,10 +6,10 @@
 #include <QtCore/qfloat16.h>
 #include <memory>
 #include <thread>
-#ifdef HYPRCAPTURE_HAVE_ULTRAHDR
+#ifdef NIRICAPTURE_HAVE_ULTRAHDR
 #include <ultrahdr_api.h>
 #endif
-namespace hyprcapture::ui {
+namespace niricapture::ui {
 bool isHdrImage(const QImage& image) {
     return image.format() == QImage::Format_RGBA16FPx4 || image.format() == QImage::Format_RGBA16FPx4_Premultiplied ||
            image.format() == QImage::Format_RGBA32FPx4 || image.format() == QImage::Format_RGBA32FPx4_Premultiplied;
@@ -90,7 +90,7 @@ QImage sdrToHdr(const QImage& image, float referenceNits) {
     return output;
 }
 bool hdrHeicAvailable() {
-#ifdef HYPRCAPTURE_HAVE_ULTRAHDR
+#ifdef NIRICAPTURE_HAVE_ULTRAHDR
     // Probe the actual backend once; a libuhdr built without HEIF must not
     // advertise a format that it cannot encode.
     static const bool available = [] {
@@ -115,7 +115,7 @@ bool hdrHeicAvailable() {
 }
 bool saveHdrHeic(const QImage& image, const QString& path, QString* error, const QImage& sdrBase) {
     const auto fail = [&](const QString& message) { if (error) *error = message; return false; };
-#ifdef HYPRCAPTURE_HAVE_ULTRAHDR
+#ifdef NIRICAPTURE_HAVE_ULTRAHDR
     if (!hdrHeicAvailable()) return fail(QStringLiteral("No gain-map HEIC encoder is available"));
     if (!isHdrImage(image)) return fail(QStringLiteral("HDR capture data is unavailable"));
     if (QFile::exists(path)) return fail(QStringLiteral("Output already exists"));
@@ -182,4 +182,4 @@ bool saveHdrHeic(const QImage& image, const QString& path, QString* error, const
     return fail(QStringLiteral("HEIC support was not built"));
 #endif
 }
-} // namespace hyprcapture::ui
+} // namespace niricapture::ui

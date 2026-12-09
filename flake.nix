@@ -1,5 +1,5 @@
 {
-  description = "HyprCapture, a Hyprland screenshot and recording plugin";
+  description = "NiriCapture, a Hyprland screenshot and recording plugin";
 
   inputs = {
     hyprland.url = "github:hyprwm/Hyprland/v0.57.2";
@@ -31,18 +31,18 @@
     in
     {
       packages = eachSystem (system: {
-        default = pkgsFor.${system}.hyprcapture;
-        inherit (pkgsFor.${system}) hyprcapture;
+        default = pkgsFor.${system}.niricapture;
+        inherit (pkgsFor.${system}) niricapture;
       });
 
       overlays.default = final: _prev: {
-        hyprcapture = final.callPackage ./nix/package.nix {
+        niricapture = final.callPackage ./nix/package.nix {
           src = self;
         };
       };
 
       checks = eachSystem (system: {
-        inherit (self.packages.${system}) hyprcapture;
+        inherit (self.packages.${system}) niricapture;
       });
     };
 }

@@ -4,8 +4,8 @@
 
 #include <QImage>
 
-namespace hyprcapture::ui {
+namespace niricapture::ui {
 
 void applyWatermark(QImage& image, const CaptureDefaults& defaults);
 
-} // namespace hyprcapture::ui
+} // namespace niricapture::ui

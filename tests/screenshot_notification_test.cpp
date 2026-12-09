@@ -21,7 +21,7 @@ QByteArray contents(const QString& path) {
 }
 
 int notificationWorker(const QStringList& arguments) {
-    const bool system = arguments.contains(QStringLiteral("--app-name=HyprCapture"));
+    const bool system = arguments.contains(QStringLiteral("--app-name=NiriCapture"));
     const QString mode = qEnvironmentVariable("HC_NOTIFICATION_TEST_BEHAVIOR");
     if (mode == "timeout" || (system && mode == "system-timeout")) QThread::sleep(5);
     if (mode == "failure" || (system && mode == "system-failure")) return 1;
@@ -36,7 +36,7 @@ int notificationWorker(const QStringList& arguments) {
 
 // Isolate the notification commands from the actual desktop. The production
 // dispatcher runs unchanged against this executable's notification worker.
-namespace hyprcapture::ui {
+namespace niricapture::ui {
 QString trustedSystemProgram(const QString&) { return unavailable ? QString{} : QCoreApplication::applicationFilePath(); }
 QProcessEnvironment trustedProcessEnvironment() {
     auto environment = QProcessEnvironment::systemEnvironment();
@@ -45,7 +45,7 @@ QProcessEnvironment trustedProcessEnvironment() {
     environment.insert("HC_NOTIFICATION_TEST_BEHAVIOR", behavior);
     return environment;
 }
-} // namespace hyprcapture::ui
+} // namespace niricapture::ui
 
 int main(int argc, char** argv) {
     QCoreApplication application(argc, argv);
@@ -53,8 +53,8 @@ int main(int argc, char** argv) {
     QTemporaryDir temporary;
     assert(temporary.isValid());
     directory = temporary.path();
-    using namespace hyprcapture;
-    using namespace hyprcapture::ui;
+    using namespace niricapture;
+    using namespace niricapture::ui;
     const QString recovery = "Recording retained at: /recordings/source & > recording.mkv";
     assert(showNotification(NotificationBackend::System, "APNG conversion failed", recovery, {}, 1000));
     assert(contents(directory + "/system").contains(recovery.toUtf8()));

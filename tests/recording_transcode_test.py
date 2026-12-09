@@ -119,7 +119,7 @@ with SessionLockFixture() as lock, tempfile.TemporaryDirectory(prefix='hc-transc
     for n in (1, 2):
         path = root / f'output-{n}.apng'
         subprocess.run([ffmpeg, '-v', 'error', '-i', str(path), '-f', 'null', '-'], check=True)
-    assert not list(root.glob('.hyprcapture-apng-*'))
+    assert not list(root.glob('.niricapture-apng-*'))
 
 # The compositor branch cannot be invoked without loading a live plugin.
 # Guard its recovery contract alongside the real helper integration coverage.

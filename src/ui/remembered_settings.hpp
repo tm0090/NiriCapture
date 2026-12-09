@@ -2,7 +2,7 @@
 
 #include "shared/config.hpp"
 
-namespace hyprcapture::ui {
+namespace niricapture::ui {
 // Only interactive preferences are persisted; launch/output/security settings stay configured.
 bool restoreSettings(CaptureDefaults& defaults);
 bool saveSettings(const CaptureDefaults& defaults);

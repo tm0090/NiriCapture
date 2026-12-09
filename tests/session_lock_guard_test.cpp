@@ -20,7 +20,7 @@ class Observer : public QObject {
     bool eventFilter(QObject*, QEvent*) override { ++seen; return false; }
 };
 
-class Overlay : public QWidget, public hyprcapture::ui::SessionLockParticipant {
+class Overlay : public QWidget, public niricapture::ui::SessionLockParticipant {
   public:
     bool aborted = false;
     void abortForSessionLock() override { aborted = true; }
@@ -28,7 +28,7 @@ class Overlay : public QWidget, public hyprcapture::ui::SessionLockParticipant {
 }
 
 int main(int argc, char** argv) {
-    using namespace hyprcapture::ui;
+    using namespace niricapture::ui;
     SessionLockApplication app(argc, argv);
     app.setQuitOnLastWindowClosed(false);
     for (bool disconnect : {false, true}) {

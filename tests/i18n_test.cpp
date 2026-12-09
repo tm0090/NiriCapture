@@ -20,10 +20,10 @@ void require(bool condition, const char* message) {
 
 int main(int argc, char** argv) {
     QCoreApplication app(argc, argv);
-    using namespace hyprcapture::ui;
-    const QByteArray oldEnvironment = qgetenv("HYPRCAPTURE_LANGUAGE");
-    const bool hadEnvironment = qEnvironmentVariableIsSet("HYPRCAPTURE_LANGUAGE");
-    qputenv("HYPRCAPTURE_LANGUAGE", "de_DE.UTF-8");
+    using namespace niricapture::ui;
+    const QByteArray oldEnvironment = qgetenv("NIRICAPTURE_LANGUAGE");
+    const bool hadEnvironment = qEnvironmentVariableIsSet("NIRICAPTURE_LANGUAGE");
+    qputenv("NIRICAPTURE_LANGUAGE", "de_DE.UTF-8");
     require(installUiTranslations("auto") == "de", "environment language normalization");
     require(uiText("Save") == QString::fromUtf8("Speichern"), "environment translation");
     require(installUiTranslations("zh-Hant-HK") == "zh_TW", "Traditional Chinese script alias");
@@ -55,9 +55,9 @@ int main(int argc, char** argv) {
     require(installUiTranslations("zh_HK") == "zh_TW", "Hong Kong selects Traditional Chinese");
     require(installUiTranslations("C") == "en", "C locale uses English");
     if (hadEnvironment)
-        qputenv("HYPRCAPTURE_LANGUAGE", oldEnvironment);
+        qputenv("NIRICAPTURE_LANGUAGE", oldEnvironment);
     else
-        qunsetenv("HYPRCAPTURE_LANGUAGE");
+        qunsetenv("NIRICAPTURE_LANGUAGE");
     installUiTranslations("en");
     return 0;
 }

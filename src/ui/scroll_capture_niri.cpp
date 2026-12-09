@@ -32,7 +32,7 @@
 #include <thread>
 #include <utility>
 
-namespace hyprcapture::ui {
+namespace niricapture::ui {
 
 QRect scrollControlsPlacement(const QRect &capture, const QList<QRect> &screens,
                               const QSize &controls) {
@@ -122,7 +122,7 @@ bool ScrollCaptureController::prepare(const QRect &capture, QString &error,
   m_capture = capture;
   m_windowAddress = windowAddress;
   m_niri->stitcher = ScrollStitcher{};
-  qInfo("niricap-scroll: prepare capture=%d,%d %dx%d screen=%s", capture.x(),
+  qInfo("niricapture-scroll: prepare capture=%d,%d %dx%d screen=%s", capture.x(),
         capture.y(), capture.width(), capture.height(),
         qPrintable(m_screen ? m_screen->name() : QStringLiteral("?")));
   return true;
@@ -144,7 +144,7 @@ void ScrollCaptureController::start() {
 
 void ScrollCaptureController::scroll(const QPointF &, double delta, int, bool,
                                      bool) {
-  qInfo("niricap-scroll: scroll delta=%.2f active=%d", delta, m_active ? 1 : 0);
+  qInfo("niricapture-scroll: scroll delta=%.2f active=%d", delta, m_active ? 1 : 0);
   if (m_done || m_finishing || delta == 0.0 || m_active)
     return;
   begin();
@@ -368,4 +368,4 @@ void ScrollCaptureController::closeEvent(QCloseEvent *event) {
 
 bool ScrollCaptureController::eventFilter(QObject *, QEvent *) { return false; }
 
-} // namespace hyprcapture::ui
+} // namespace niricapture::ui

@@ -8,7 +8,7 @@
 #include <limits>
 #include <vector>
 
-namespace hyprcapture::ui {
+namespace niricapture::ui {
 namespace {
 
 enum class Corner { TopLeft, TopRight, BottomRight, BottomLeft };
@@ -255,4 +255,4 @@ void paintImageLayer(QPainter& painter, const QRect& destination, const QImage& 
     painter.drawImage(destination, image, source.intersected(image.rect()));
 }
 
-} // namespace hyprcapture::ui
+} // namespace niricapture::ui

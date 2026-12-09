@@ -22,7 +22,7 @@
 #include <numbers>
 #include <tuple>
 
-namespace hyprcapture::ui {
+namespace niricapture::ui {
 namespace {
 // All OCR animation durations (milliseconds) live here.
 constexpr struct {
@@ -72,7 +72,7 @@ LiveTextLayer::LiveTextLayer(QWidget* canvas) : QWidget(canvas) {
 LiveTextLayer::~LiveTextLayer() { cancelJob(); }
 bool LiveTextLayer::reducedMotion() const {
     return qEnvironmentVariableIntValue("QT_ANIMATIONS_DISABLED") == 1 ||
-           qEnvironmentVariableIntValue("HYPRCAPTURE_REDUCED_MOTION") == 1;
+           qEnvironmentVariableIntValue("NIRICAPTURE_REDUCED_MOTION") == 1;
 }
 bool LiveTextLayer::fallback() const {
     return (m_config.mode == "text_layer" || m_config.mode == "both") && m_config.engine == "command" && m_config.output == "text";
@@ -376,4 +376,4 @@ void LiveTextLayer::contextMenuEvent(QContextMenuEvent* event) {
     menu->addAction(uiText("Select all"),this,&LiveTextLayer::selectAll)->setEnabled(!m_layout.text.isEmpty());
     menu->popup(event->globalPos()); event->accept();
 }
-} // namespace hyprcapture::ui
+} // namespace niricapture::ui

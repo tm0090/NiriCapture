@@ -4,7 +4,7 @@ import subprocess
 import tempfile
 
 repo = pathlib.Path(__file__).resolve().parents[1]
-with tempfile.TemporaryDirectory(prefix="hyprcapture-dependencies-") as folder:
+with tempfile.TemporaryDirectory(prefix="niricapture-dependencies-") as folder:
     root = pathlib.Path(folder)
     modules = root / "modules"
     modules.mkdir()
@@ -42,7 +42,7 @@ if(NOT TARGET PkgConfig::PULSE OR NOT TARGET PkgConfig::FFTW OR
   message(FATAL_ERROR "Dependency results were lost outside the checker")
 endif()
 """)
-    use_system_opencv = "-DHYPRCAPTURE_USE_SYSTEM_OPENCV=ON"
+    use_system_opencv = "-DNIRICAPTURE_USE_SYSTEM_OPENCV=ON"
     cases = [
         (["-DCMAKE_DISABLE_FIND_PACKAGE_OpenCV=TRUE"], []),  # The default builds its own OpenCV.
         ([use_system_opencv], []),
@@ -61,7 +61,7 @@ endif()
         output = result.stdout + result.stderr
         if expected:
             assert result.returncode != 0, output
-            assert "HyprCapture: missing required build dependencies:" in output, output
+            assert "NiriCapture: missing required build dependencies:" in output, output
             assert "hyprpm update -v" in output, output
             for value in expected:
                 assert value in output, output

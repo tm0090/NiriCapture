@@ -8,7 +8,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QImageWriter>
-namespace hyprcapture::ui {
+namespace niricapture::ui {
 
 bool savePng(const QImage& image, const QString& path) {
     QFile file(path);
@@ -49,18 +49,18 @@ static QString uniqueOutputPath(const QDir& dir, const QString& rawFilename) {
     return dir.filePath(QStringLiteral("%1-%2.%3").arg(base).arg(QDateTime::currentMSecsSinceEpoch()).arg(suffix));
 }
 
-QString sdrCaptureOutputPath(const hyprcapture::CaptureDefaults& defaults, const QString& outputPath) {
+QString sdrCaptureOutputPath(const niricapture::CaptureDefaults& defaults, const QString& outputPath) {
     if (defaults.save && defaults.hdrSaveSdr)
         return QFileInfo(outputPath).absolutePath() + "/" + QFileInfo(outputPath).completeBaseName() + ".png";
-    const QString runtime = hyprcapture::ui::runtimeFile("sdr-drag", ".png");
+    const QString runtime = niricapture::ui::runtimeFile("sdr-drag", ".png");
     if (runtime.isEmpty()) return {};
     return QFileInfo(runtime).dir().filePath("sdr-drag-" + QString::number(qHash(outputPath)) + ".png");
 }
 
 CaptureOutputResult writeCaptureOutput(const QImage& image,
                                         const QImage& hdrImage,
-                                        const hyprcapture::CaptureDefaults& defaults,
-                                        const hyprcapture::ui::ClipboardSnapshotData& clipboardSnapshot,
+                                        const niricapture::CaptureDefaults& defaults,
+                                        const niricapture::ui::ClipboardSnapshotData& clipboardSnapshot,
                                         const QString& outputPath,
                                         const QString& restoreClipboardPath) {
     CaptureOutputResult result;
@@ -69,7 +69,7 @@ CaptureOutputResult writeCaptureOutput(const QImage& image,
     if (defaults.clipboard && defaults.showThumbnail && !restoreClipboardPath.isEmpty()) {
         QElapsedTimer timer;
         timer.start();
-        if (hyprcapture::ui::saveClipboardSnapshotDataToPath(clipboardSnapshot, restoreClipboardPath))
+        if (niricapture::ui::saveClipboardSnapshotDataToPath(clipboardSnapshot, restoreClipboardPath))
             result.restoreClipboardPath = restoreClipboardPath;
         traceTiming(QStringLiteral("clipboard_snapshot_save"), timer.elapsed());
     }
@@ -86,7 +86,7 @@ CaptureOutputResult writeCaptureOutput(const QImage& image,
     }
 
     if (!outputPath.isEmpty()) {
-        const bool saved = hdr ? hyprcapture::ui::saveHdrHeic(hdrImage, outputPath, &result.saveError, image)
+        const bool saved = hdr ? niricapture::ui::saveHdrHeic(hdrImage, outputPath, &result.saveError, image)
                                : savePng(image, outputPath);
         if (saved) result.savedPath = outputPath;
         else {
@@ -102,16 +102,16 @@ CaptureOutputResult writeCaptureOutput(const QImage& image,
         if (hdr && defaults.hdrClipboardFormat == "heic") {
             result.clipboardPath = result.savedPath;
             if (result.clipboardPath.isEmpty()) {
-                const auto path = hyprcapture::ui::runtimeFile("clipboard-hdr", ".heic");
-                if (!hyprcapture::ui::saveHdrHeic(hdrImage, path, &result.saveError, image)) return result;
+                const auto path = niricapture::ui::runtimeFile("clipboard-hdr", ".heic");
+                if (!niricapture::ui::saveHdrHeic(hdrImage, path, &result.saveError, image)) return result;
                 result.clipboardPath = path;
                 result.temporaryClipboardFile = true;
             }
         } else if (!hdr && !result.savedPath.isEmpty()) {
             result.clipboardPath = result.savedPath;
         } else {
-            const auto path = hyprcapture::ui::runtimeFile("clipboard-copy", ".png");
-            if (hyprcapture::ui::savePrivatePng(image, path)) {
+            const auto path = niricapture::ui::runtimeFile("clipboard-copy", ".png");
+            if (niricapture::ui::savePrivatePng(image, path)) {
                 result.clipboardPath = path;
                 result.temporaryClipboardFile = true;
             }
@@ -121,15 +121,15 @@ CaptureOutputResult writeCaptureOutput(const QImage& image,
     return result;
 }
 
-QString plannedCaptureOutputPath(const hyprcapture::CaptureDefaults& defaults, const QString& windowClass, const QString& windowTitle) {
+QString plannedCaptureOutputPath(const niricapture::CaptureDefaults& defaults, const QString& windowClass, const QString& windowTitle) {
     if (!defaults.save)
         return {};
 
-    const auto dirPath = hyprcapture::expandUserPath(defaults.saveDir);
+    const auto dirPath = niricapture::expandUserPath(defaults.saveDir);
     QDir       dir(QString::fromStdString(dirPath.string()));
     if (!dir.exists())
         dir.mkpath(".");
-    const QString filename = QString::fromStdString(hyprcapture::makeTimestampedFilename(defaults.filenameTemplate, windowClass.toStdString(), windowTitle.toStdString()));
+    const QString filename = QString::fromStdString(niricapture::makeTimestampedFilename(defaults.filenameTemplate, windowClass.toStdString(), windowTitle.toStdString()));
     return uniqueOutputPath(dir, QFileInfo(filename).completeBaseName() + (defaults.screenshotFormat == "heic" ? ".heic" : ".png"));
 }
 
@@ -150,4 +150,4 @@ bool CaptureSave::save() {
     savedPath = result.savedPath;
     return true;
 }
-} // namespace hyprcapture::ui
+} // namespace niricapture::ui

@@ -2,8 +2,8 @@
 
 #include <string_view>
 
-namespace hyprcapture {
+namespace niricapture {
 
 bool desktopEnvironmentNameAllowed(std::string_view name);
 
-} // namespace hyprcapture
+} // namespace niricapture

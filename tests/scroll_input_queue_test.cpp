@@ -3,7 +3,7 @@
 #include <iostream>
 #include <vector>
 
-using namespace hyprcapture;
+using namespace niricapture;
 namespace {
 struct Input {
   struct Event {

@@ -9,7 +9,7 @@
 class QImage;
 class QPainter;
 
-namespace hyprcapture::ui {
+namespace niricapture::ui {
 
 struct ScreenCornerRadii {
     qreal topLeft = 0.0;
@@ -49,4 +49,4 @@ int               consumeWindowWheelSteps(const QPoint& angleDelta, const QPoint
 void paintClippedImage(QPainter& painter, const QRect& clip, const QRect& destination, const QImage& image);
 void paintImageLayer(QPainter& painter, const QRect& destination, const QImage& image, const QRect& source);
 
-} // namespace hyprcapture::ui
+} // namespace niricapture::ui

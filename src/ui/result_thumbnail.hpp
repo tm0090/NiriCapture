@@ -24,9 +24,9 @@ class ResultThumbnail final : public QWidget {
 
   public:
     ResultThumbnail(const QPixmap &pixmap, QString path, QString restoreClipboardPath, QString deleteRoot, int timeoutMs, bool copyFile = false,
-                    QScreen *targetScreen = nullptr, QWidget *parent = nullptr, const hyprcapture::CaptureDefaults &defaults = {});
+                    QScreen *targetScreen = nullptr, QWidget *parent = nullptr, const niricapture::CaptureDefaults &defaults = {});
     ~ResultThumbnail() override;
-    void setSaveCapture(std::shared_ptr<hyprcapture::ui::CaptureSave> capture);
+    void setSaveCapture(std::shared_ptr<niricapture::ui::CaptureSave> capture);
     void refreshSaveActions();
     void setHdrImage(const QImage& image);
     void setOutputPath(const QString& path);
@@ -62,7 +62,7 @@ class ResultThumbnail final : public QWidget {
     bool openWithPortal(const QString& path);
     bool openWithApp(const QString& appId, const QString& path);
     void toggleMenu();
-    std::shared_ptr<hyprcapture::ui::CaptureSave> m_saveCapture;
+    std::shared_ptr<niricapture::ui::CaptureSave> m_saveCapture;
     QPushButton* m_saveButton = nullptr;
     QPushButton* m_quickSaveButton = nullptr;
     QWidget* m_actionRow = nullptr;
@@ -79,8 +79,8 @@ class ResultThumbnail final : public QWidget {
     void startCloseTimer(int timeoutMs);
 
     void updateHdrGeometry();
-    std::unique_ptr<hyprcapture::ui::HdrBackdrop> m_hdrBackdrop;
-    hyprcapture::CaptureDefaults m_defaults;
+    std::unique_ptr<niricapture::ui::HdrBackdrop> m_hdrBackdrop;
+    niricapture::CaptureDefaults m_defaults;
     QPixmap m_copyPixmap;
     QPixmap m_dragPreview;
     QString m_path;

@@ -60,7 +60,7 @@ namespace {
 enum class Tool { Select, Rectangle, Ellipse, Arrow, Line, Pen, Highlighter, Text, Number, Mosaic, Spotlight };
 enum class Variant { Outline, Filled, Rounded, RoundedFilled, Straight, Curved, DoubleHeaded, DoubleCurved };
 
-using hyprcapture::ui::mixedColor;
+using niricapture::ui::mixedColor;
 
 struct ThemeColors { QColor surface, border, ink, selected, hover, focus, accent; };
 
@@ -105,7 +105,7 @@ struct Annotation {
     int number = 1;
     int documentY = 0;
     bool scrollAnchored = false;
-    std::optional<hyprcapture::ui::ScrollLayout> anchorLayout;
+    std::optional<niricapture::ui::ScrollLayout> anchorLayout;
     mutable QImage mosaicCache;
     mutable QRect mosaicBounds;
     mutable int mosaicBlock = 0;
@@ -140,7 +140,7 @@ struct AnnotationSnapshot {
     bool fitToViewport=false;
 };
 namespace {
-using hyprcapture::ui::ScrollLayout;
+using niricapture::ui::ScrollLayout;
 // Map pieces, not object coordinates. Cross-chrome objects retain one identity
 // and one undo action, including when the document grows above the first frame.
 struct AnnotationPiece { QRectF clip; int dy; };
@@ -469,7 +469,7 @@ protected:
             const QColor opaque(target.red(), target.green(), target.blue());
             QImage swatch(1, 1, QImage::Format_ARGB32);
             swatch.fill(opaque);
-            const auto linear = hyprcapture::ui::sdrToHdr(swatch).convertToFormat(QImage::Format_RGBA16FPx4);
+            const auto linear = niricapture::ui::sdrToHdr(swatch).convertToFormat(QImage::Format_RGBA16FPx4);
             const auto* rgb = reinterpret_cast<const qfloat16*>(linear.constBits());
             for (int y = 0; y < ramp.height(); ++y) {
                 const float gain = 8.0F - 7.0F*y/std::max(1, ramp.height()-1);
@@ -493,7 +493,7 @@ protected:
         }
         const QRect destination(mapTo(window(), track.topLeft()), track.size());
         if (!backdrop && window()->windowHandle() && window()->windowHandle()->isExposed())
-            backdrop = std::make_unique<hyprcapture::ui::HdrBackdrop>(window()->windowHandle(), true);
+            backdrop = std::make_unique<niricapture::ui::HdrBackdrop>(window()->windowHandle(), true);
         if (backdrop) {
             backdrop->setReadyCallback([this](bool ready) { nativeReady = ready; update(); });
             if (upload) { nativeReady = backdrop->setImage(ramp, destination, 203) && backdrop->ready(); upload = false; }
@@ -503,7 +503,7 @@ protected:
         setProperty("hdrPreviewAvailable", nativeReady);
         if (!nativeReady) {
             QPainter painter(this);
-            painter.drawImage(track, hyprcapture::ui::hdrToSdr(ramp));
+            painter.drawImage(track, niricapture::ui::hdrToSdr(ramp));
         }
     }
 private:
@@ -514,7 +514,7 @@ private:
     QColor target = Qt::white;
     QImage ramp;
     bool dirty = true, upload = true, nativeReady = false;
-    std::unique_ptr<hyprcapture::ui::HdrBackdrop> backdrop;
+    std::unique_ptr<niricapture::ui::HdrBackdrop> backdrop;
 };
 
 HdrGainSlider* addHdrGainSlider(QHBoxLayout* row, QWidget* parent, qreal gain, const char* name) {
@@ -758,7 +758,7 @@ class AnnotationCanvas final : public QWidget {
     std::function<void()> previewChanged;
     qint64 lastInputUs = 0;
     void inputTiming() {
-        if (hyprcapture::ui::timingEnabled())
+        if (niricapture::ui::timingEnabled())
             lastInputUs = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
     }
     void update() { previewDirty = true; QWidget::update(); }
@@ -807,14 +807,14 @@ class AnnotationCanvas final : public QWidget {
     }
     QImage annotatedPreview(const QImage& preview,const ScrollLayout& layout) const {
         if(preview.isNull()) return {};
-        if (hyprcapture::ui::isHdrImage(preview)) {
+        if (niricapture::ui::isHdrImage(preview)) {
             QImage result=preview.convertToFormat(QImage::Format_RGBA16FPx4_Premultiplied);
             QPainter composite(&result);
             for (auto a:m_annotations) {
                 QImage layer(preview.size(),QImage::Format_ARGB32_Premultiplied); layer.fill(Qt::transparent);
                 QPainter p(&layer); p.scale(qreal(layer.width())/layout.frameSize.width(),qreal(layer.height())/layout.outputHeight());
                 a.scrollAnchored=true; drawMappedAnnotation(p,base,a,layout,false); p.end();
-                composite.drawImage(QPoint{},hyprcapture::ui::sdrToHdr(layer,203.0F * (hdrEnabled && a.tool!=Tool::Mosaic ? a.hdrGain : 1.0)));
+                composite.drawImage(QPoint{},niricapture::ui::sdrToHdr(layer,203.0F * (hdrEnabled && a.tool!=Tool::Mosaic ? a.hdrGain : 1.0)));
             }
             return result;
         }
@@ -918,7 +918,7 @@ class AnnotationCanvas final : public QWidget {
         return [base = base, hdrBase, annotations = m_annotations, draft = m_draft,
                 editingTextIndex = m_editingTextIndex, scrollLayout = scrollLayout,
                 hdrEnabled = hdrEnabled, preview]() -> QImage {
-            if (!hyprcapture::ui::isHdrImage(hdrBase) || hdrBase.size() != base.size()) return {};
+            if (!niricapture::ui::isHdrImage(hdrBase) || hdrBase.size() != base.size()) return {};
             QImage output = hdrBase.convertToFormat(QImage::Format_RGBA16FPx4_Premultiplied);
             if (output.isNull()) return {};
             QImage layer(base.size(), QImage::Format_ARGB32_Premultiplied);
@@ -931,7 +931,7 @@ class AnnotationCanvas final : public QWidget {
                     drawMappedAnnotation(layerPainter, base, annotation, scrollLayout, false);
                 }
                 const float gain = !hdrEnabled || annotation.tool == Tool::Mosaic ? 1.0F : static_cast<float>(annotation.hdrGain);
-                painter.drawImage(QPoint(0, 0), hyprcapture::ui::sdrToHdr(layer, 203.0F * gain));
+                painter.drawImage(QPoint(0, 0), niricapture::ui::sdrToHdr(layer, 203.0F * gain));
             };
             for (int i = 0; i < static_cast<int>(annotations.size()); ++i)
                 if (!preview || i != editingTextIndex) draw(annotations[i]);
@@ -965,14 +965,14 @@ class AnnotationCanvas final : public QWidget {
         }
         return [cache = pqPreviewCache, base = base, hdrBase, annotations = std::move(annotations),
                 layout = scrollLayout, hdrEnabled = hdrEnabled, reference](float* peak, QRegion* changed) -> QImage {
-            if (!hyprcapture::ui::isHdrImage(hdrBase) || hdrBase.size() != base.size()) return {};
+            if (!niricapture::ui::isHdrImage(hdrBase) || hdrBase.size() != base.size()) return {};
             std::lock_guard lock(cache->mutex);
             const bool reset = cache->hdrKey != hdrBase.cacheKey() || cache->reference != reference || cache->pq.isNull();
             if (reset) {
-                hyprcapture::ui::ScopedUiTiming timing("hdr.preview.base_convert");
+                niricapture::ui::ScopedUiTiming timing("hdr.preview.base_convert");
                 // Match the export renderer's FP16 premultiplication rounding,
                 // including straight-alpha FP16/FP32 callers.
-                cache->pq = hyprcapture::ui::hdrToPq10(
+                cache->pq = niricapture::ui::hdrToPq10(
                     hdrBase.convertToFormat(QImage::Format_RGBA16FPx4_Premultiplied), &cache->peak, reference);
                 if (cache->pq.isNull()) return {};
                 cache->hdrKey = hdrBase.cacheKey(); cache->reference = reference;
@@ -997,7 +997,7 @@ class AnnotationCanvas final : public QWidget {
             if (!damage.isEmpty()) {
                 QImage output;
                 {
-                    hyprcapture::ui::ScopedUiTiming timing("hdr.preview.render_damage");
+                    niricapture::ui::ScopedUiTiming timing("hdr.preview.render_damage");
                     output = hdrBase.copy(damage).convertToFormat(QImage::Format_RGBA16FPx4_Premultiplied);
                     if (output.isNull()) return {};
                     QPainter painter(&output);
@@ -1013,14 +1013,14 @@ class AnnotationCanvas final : public QWidget {
                             drawMappedAnnotation(layerPainter, base, annotation, layout, false);
                         }
                         const float gain = !hdrEnabled || annotation.tool == Tool::Mosaic ? 1.0F : float(annotation.hdrGain);
-                        painter.drawImage(ink.topLeft() - damage.topLeft(), hyprcapture::ui::sdrToHdr(layer, 203.0F * gain));
+                        painter.drawImage(ink.topLeft() - damage.topLeft(), niricapture::ui::sdrToHdr(layer, 203.0F * gain));
                     }
                 }
                 float patchPeak = 0;
                 QImage patch;
                 {
-                    hyprcapture::ui::ScopedUiTiming timing("hdr.preview.convert_damage");
-                    patch = hyprcapture::ui::hdrToPq10(output, &patchPeak, reference, damage.topLeft());
+                    niricapture::ui::ScopedUiTiming timing("hdr.preview.convert_damage");
+                    patch = niricapture::ui::hdrToPq10(output, &patchPeak, reference, damage.topLeft());
                 }
                 if (patch.isNull()) return {};
                 QPainter painter(&cache->pq);
@@ -1110,7 +1110,7 @@ class AnnotationCanvas final : public QWidget {
 
   protected:
     bool event(QEvent* event) override {
-        using Gesture=hyprcapture::ui::TouchGesture;
+        using Gesture=niricapture::ui::TouchGesture;
         if(event->type()!=QEvent::TouchBegin && event->type()!=QEvent::TouchUpdate && event->type()!=QEvent::TouchEnd && event->type()!=QEvent::TouchCancel)
             return QWidget::event(event);
         auto* touch=static_cast<QTouchEvent*>(event);
@@ -1159,11 +1159,11 @@ class AnnotationCanvas final : public QWidget {
     }
 
     void paintEvent(QPaintEvent*) override {
-        hyprcapture::ui::ScopedUiTiming timing(externalAnnotationPresentation ? "editor.canvas_paint.composited" : "editor.canvas_paint.layered");
+        niricapture::ui::ScopedUiTiming timing(externalAnnotationPresentation ? "editor.canvas_paint.composited" : "editor.canvas_paint.layered");
         if (externalImagePresentation && !externalAnnotationPresentation)
-            hyprcapture::ui::HdrBackdrop::traceParentFrame(window()->windowHandle());
-        if (const auto input = std::exchange(lastInputUs, 0); input && hyprcapture::ui::timingEnabled())
-            hyprcapture::ui::traceTiming("editor.input_dispatch_to_paint", -1,
+            niricapture::ui::HdrBackdrop::traceParentFrame(window()->windowHandle());
+        if (const auto input = std::exchange(lastInputUs, 0); input && niricapture::ui::timingEnabled())
+            niricapture::ui::traceTiming("editor.input_dispatch_to_paint", -1,
                 std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count()-input);
         if (previewDirty) {
             previewDirty = false;
@@ -1511,7 +1511,7 @@ class AnnotationCanvas final : public QWidget {
     }
 
   private:
-    hyprcapture::ui::TouchGesture m_touch;
+    niricapture::ui::TouchGesture m_touch;
     const QPointingDevice* m_touchDevice = nullptr;
     std::shared_ptr<const AnnotationSnapshot> m_touchBefore;
     QPointF m_touchStart;
@@ -1676,7 +1676,7 @@ QIcon toolIcon(Tool tool, Variant variant, bool dark, const QColor&) {
         case Tool::Mosaic: name = "blur_on"; break;
         case Tool::Spotlight: name = "center_focus_strong"; break;
     }
-    return hyprcapture::ui::materialIcon(name, ink, rotation);
+    return niricapture::ui::materialIcon(name, ink, rotation);
 }
 
 QIcon actionIcon(const QString& action, bool dark, const QColor&) {
@@ -1687,7 +1687,7 @@ QIcon actionIcon(const QString& action, bool dark, const QColor&) {
         {"light", "light_mode"}, {"dark", "dark_mode"}, {"fit", "fit_screen"},
         {"clear", "delete"}, {"reselect", "restart_alt"}, {"more", "more_horiz"}};
     const auto found = names.find(action);
-    return hyprcapture::ui::materialIcon(found == names.end() ? "more_horiz" : found->second,
+    return niricapture::ui::materialIcon(found == names.end() ? "more_horiz" : found->second,
                                         ink);
 }
 
@@ -1834,7 +1834,7 @@ struct AnnotationEditor::Impl {
     explicit Impl(AnnotationEditor* owner) : owner(owner) {}
     AnnotationEditor* owner;
     AnnotationCanvas* canvas = nullptr;
-    hyprcapture::ui::LiveTextLayer* liveText = nullptr;
+    niricapture::ui::LiveTextLayer* liveText = nullptr;
     StripToolButton* ocr = nullptr;
     ToolbarFrame* toolbar = nullptr;
     ToolbarFrame* variantPanel = nullptr;
@@ -2043,7 +2043,7 @@ struct AnnotationEditor::Impl {
         themeDark->setIcon(actionIcon("dark", dark, canvas->color));
         themeLight->setIcon(actionIcon("light", dark, canvas->color));
         ocr->dark = dark;
-        ocr->setIcon(hyprcapture::ui::materialIcon("document_scanner", colors.ink));
+        ocr->setIcon(niricapture::ui::materialIcon("document_scanner", colors.ink));
         updateColor();
         positionToolbar();
     }
@@ -2166,8 +2166,8 @@ AnnotationEditor::AnnotationEditor(QWidget* parent) : QWidget(parent), m_impl(st
     setAttribute(Qt::WA_TranslucentBackground);
     auto& ui = *m_impl;
     ui.canvas = new AnnotationCanvas(this);
-    ui.liveText = new hyprcapture::ui::LiveTextLayer(ui.canvas);
-    ui.settings = new QSettings(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/hyprcapture/editor.ini", QSettings::IniFormat, this);
+    ui.liveText = new niricapture::ui::LiveTextLayer(ui.canvas);
+    ui.settings = new QSettings(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/niricapture/editor.ini", QSettings::IniFormat, this);
     const QColor savedColor(ui.settings->value("color", "#ff5252").toString());
     if (savedColor.isValid())
         ui.canvas->color = savedColor;
@@ -2210,7 +2210,7 @@ AnnotationEditor::AnnotationEditor(QWidget* parent) : QWidget(parent), m_impl(st
     connect(ui.ocr, &QToolButton::clicked, this, [this] {
         m_impl->closePanels(); m_impl->syncOcrView(); m_impl->liveText->toggle();
     });
-    connect(ui.liveText, &hyprcapture::ui::LiveTextLayer::stateChanged, this, [this] {
+    connect(ui.liveText, &niricapture::ui::LiveTextLayer::stateChanged, this, [this] {
         auto& ui = *m_impl;
         ui.canvas->textLayerOn = ui.liveText->isOn();
         ui.canvas->QWidget::update();
@@ -2221,7 +2221,7 @@ AnnotationEditor::AnnotationEditor(QWidget* parent) : QWidget(parent), m_impl(st
         ui.ocr->update(); ui.updateTools(); ui.positionToolbar();
         if (!ui.liveText->isOn()) ui.canvas->setFocus(Qt::ShortcutFocusReason);
     });
-    connect(ui.liveText, &hyprcapture::ui::LiveTextLayer::iconShake, this, [this](qreal offset) {
+    connect(ui.liveText, &niricapture::ui::LiveTextLayer::iconShake, this, [this](qreal offset) {
         m_impl->ocr->setProperty("ocrShake", offset);
         m_impl->ocr->update();
     });
@@ -2692,7 +2692,7 @@ AnnotationEditor::AnnotationEditor(QWidget* parent) : QWidget(parent), m_impl(st
 }
 
 AnnotationEditor::~AnnotationEditor() { m_impl->liveText->stop(); }
-void AnnotationEditor::setOcrConfig(const hyprcapture::OcrConfig& config, hyprcapture::NotificationBackend backend, bool allowed) {
+void AnnotationEditor::setOcrConfig(const niricapture::OcrConfig& config, niricapture::NotificationBackend backend, bool allowed) {
     m_impl->liveText->configure(config, backend, allowed);
     m_impl->syncOcrView();
 }
@@ -2770,7 +2770,7 @@ void AnnotationEditor::restore(const std::shared_ptr<const AnnotationSnapshot>& 
     m_impl->finishTextEditing(false);
     m_impl->canvas->restore(state);
 }
-void AnnotationEditor::setScrollImage(const QImage& image,const hyprcapture::ui::ScrollLayout& layout,bool live) { m_impl->canvas->scrollImage(image,layout,live); }
+void AnnotationEditor::setScrollImage(const QImage& image,const niricapture::ui::ScrollLayout& layout,bool live) { m_impl->canvas->scrollImage(image,layout,live); }
 void AnnotationEditor::setScrollEnabled(bool enabled) { m_impl->canvas->scrollEnabled=enabled; }
 void AnnotationEditor::setLiveScrollPresentation(bool live) { m_impl->canvas->liveScroll=live; m_impl->canvas->update(); }
 void AnnotationEditor::setExternalImagePresentation(bool enabled, bool includesAnnotations) {
@@ -2811,4 +2811,4 @@ bool AnnotationEditor::hdrEnabled() const { return m_impl->canvas->hdrEnabled; }
 bool AnnotationEditor::externalImagePresentation() const { return m_impl->canvas->externalImagePresentation; }
 bool AnnotationEditor::externalAnnotationPresentation() const { return m_impl->canvas->externalAnnotationPresentation; }
 void AnnotationEditor::setAnnotationPresentation(bool ready,qreal opacity,qreal offset) { m_impl->canvas->presentation(ready,opacity,offset); }
-QImage AnnotationEditor::annotatedPreview(const QImage& image,const hyprcapture::ui::ScrollLayout& layout) const { return m_impl->canvas->annotatedPreview(image,layout); }
+QImage AnnotationEditor::annotatedPreview(const QImage& image,const niricapture::ui::ScrollLayout& layout) const { return m_impl->canvas->annotatedPreview(image,layout); }

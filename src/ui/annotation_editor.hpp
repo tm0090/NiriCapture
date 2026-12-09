@@ -37,7 +37,7 @@ class AnnotationEditor final : public QWidget {
     std::function<HdrAnnotationPreview()> pqPreviewFrameRendererOn(const QImage& hdrBase, float referenceNits, bool baseOnly = false) const;
     bool needsHdrAnnotationComposition() const;
     void setHdrEnabled(bool enabled);
-    void setOcrConfig(const hyprcapture::OcrConfig& config, hyprcapture::NotificationBackend backend, bool allowed = true);
+    void setOcrConfig(const niricapture::OcrConfig& config, niricapture::NotificationBackend backend, bool allowed = true);
     // Save is redundant when confirming already writes the capture.
     void setSaveActionVisible(bool visible);
     bool hdrEnabled() const;
@@ -47,14 +47,14 @@ class AnnotationEditor final : public QWidget {
     std::shared_ptr<const AnnotationSnapshot> snapshot() const;
     void restore(const std::shared_ptr<const AnnotationSnapshot>& snapshot);
     // Original object coordinates and history remain immutable as the canvas grows.
-    void setScrollImage(const QImage& image, const hyprcapture::ui::ScrollLayout& layout, bool live);
+    void setScrollImage(const QImage& image, const niricapture::ui::ScrollLayout& layout, bool live);
     void setScrollEnabled(bool enabled);
     void setLiveScrollPresentation(bool live);
     void setExternalImagePresentation(bool enabled, bool includesAnnotations = false);
     bool externalImagePresentation() const;
     bool externalAnnotationPresentation() const;
     void setAnnotationPresentation(bool ready, qreal opacity = 1, qreal offset = 0);
-    QImage annotatedPreview(const QImage& preview, const hyprcapture::ui::ScrollLayout& layout) const;
+    QImage annotatedPreview(const QImage& preview, const niricapture::ui::ScrollLayout& layout) const;
     QRect canvasGeometry() const;
     QWidget* toolbarWidget() const;
     QRect toolbarGeometry() const;

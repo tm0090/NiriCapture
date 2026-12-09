@@ -1,7 +1,7 @@
 #include "shared/scroll_motion.hpp"
 #include <cstdlib>
 #include <iostream>
-using namespace hyprcapture;
+using namespace niricapture;
 void require(bool ok, const char *message) {
   if (!ok) {
     std::cerr << message << '\n';

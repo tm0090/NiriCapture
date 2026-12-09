@@ -3,8 +3,8 @@
 #include <QString>
 #include <cassert>
 int main() {
-    assert(!hyprcapture::ui::hdrHeicAvailable());
+    assert(!niricapture::ui::hdrHeicAvailable());
     QString error;
-    assert(!hyprcapture::ui::saveHdrHeic(QImage(1, 1, QImage::Format_RGBA16FPx4), "/unused.heic", &error));
+    assert(!niricapture::ui::saveHdrHeic(QImage(1, 1, QImage::Format_RGBA16FPx4), "/unused.heic", &error));
     assert(error == "HEIC support was not built");
 }

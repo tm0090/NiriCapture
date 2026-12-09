@@ -24,7 +24,7 @@ class QSocketNotifier;
 class QVariantAnimation;
 class AnnotationEditor;
 struct AnnotationSnapshot;
-namespace hyprcapture::ui {
+namespace niricapture::ui {
 QRect scrollControlsPlacement(const QRect &capture, const QList<QRect> &screens,
                               const QSize &controls);
 class ScrollCaptureController final : public QWidget {
@@ -137,4 +137,4 @@ private:
   bool m_active = false, m_done = false, m_finishing = false,
        m_hiddenAnnotations = false, m_stopping = false, m_captureHdr = false;
 };
-} // namespace hyprcapture::ui
+} // namespace niricapture::ui

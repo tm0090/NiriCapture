@@ -18,7 +18,7 @@
 
 extern char** environ;
 
-namespace hyprcapture {
+namespace niricapture {
 namespace {
 struct Fd {
     int value = -1;
@@ -55,8 +55,8 @@ std::vector<std::string> searchDirectories() {
             remaining.remove_prefix(end + 1);
         }
     }
-#ifdef HYPRCAPTURE_TRUSTED_BIN_DIRS
-    std::string_view extra(HYPRCAPTURE_TRUSTED_BIN_DIRS);
+#ifdef NIRICAPTURE_TRUSTED_BIN_DIRS
+    std::string_view extra(NIRICAPTURE_TRUSTED_BIN_DIRS);
     while (!extra.empty()) {
         const auto end = extra.find(':');
         add(extra.substr(0, end));
@@ -173,7 +173,7 @@ struct PrivateDirectory {
             if (*runtime == '/' && lstat(runtime, &st) == 0 && S_ISDIR(st.st_mode) && st.st_uid == geteuid() && !(st.st_mode & 0077))
                 base = runtime;
         }
-        auto pattern = base + "/hyprcapture-ocr-XXXXXX";
+        auto pattern = base + "/niricapture-ocr-XXXXXX";
         if (!mkdtemp(pattern.data())) return false;
         path = pattern;
         return true;
@@ -281,4 +281,4 @@ OcrResponse runOcrEngine(const std::filesystem::path& png, const OcrConfig& conf
     return response;
 }
 
-} // namespace hyprcapture
+} // namespace niricapture

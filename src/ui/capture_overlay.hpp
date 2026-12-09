@@ -43,26 +43,26 @@ class QThreadPool;
 class QThread;
 class AnnotationEditor;
 
-namespace hyprcapture::ui {
+namespace niricapture::ui {
 struct ClipboardSnapshotData;
 class ScrollCaptureController;
 class HdrBackdrop;
 class HdrUpload;
 }
 
-class CaptureOverlay final : public QMainWindow, public hyprcapture::ui::SessionLockParticipant {
+class CaptureOverlay final : public QMainWindow, public niricapture::ui::SessionLockParticipant {
     Q_OBJECT
     Q_PROPERTY(double overlayOpacity READ overlayOpacity WRITE setOverlayOpacity)
 
   public:
-    explicit CaptureOverlay(hyprcapture::CaptureDefaults defaults, bool quick, bool record, bool recordActive, QString sessionJson, QWidget* parent = nullptr,
-                            hyprcapture::ui::SessionLockGuard* lockGuard = nullptr);
+    explicit CaptureOverlay(niricapture::CaptureDefaults defaults, bool quick, bool record, bool recordActive, QString sessionJson, QWidget* parent = nullptr,
+                            niricapture::ui::SessionLockGuard* lockGuard = nullptr);
     CaptureOverlay(const CaptureOverlay& source, const QRect& overlayGeometry, bool active, QWidget* parent = nullptr);
     ~CaptureOverlay() override;
     void abortForSessionLock() override;
 
     QScreen* overlayScreen() const;
-    hyprcapture::OverlayScope overlayScope() const;
+    niricapture::OverlayScope overlayScope() const;
     bool isOverlayActive() const;
     bool isEditing() const { return m_editing; }
     void setOverlayActive(bool active);
@@ -95,7 +95,7 @@ class CaptureOverlay final : public QMainWindow, public hyprcapture::ui::Session
         QRect   logicalGeometry;
         QImage  image;
         QImage  hdrImage;
-        std::shared_ptr<hyprcapture::ui::HdrUpload> hdrUpload;
+        std::shared_ptr<niricapture::ui::HdrUpload> hdrUpload;
         float   referenceNits = 203;
         QImage  cursorImage;
         QImage  hdrCursorImage;
@@ -106,7 +106,7 @@ class CaptureOverlay final : public QMainWindow, public hyprcapture::ui::Session
         std::optional<int> workspaceWindowCount;
         QString singleWorkspaceWindowClass;
         QString singleWorkspaceWindowTitle;
-        hyprcapture::ui::ScreenCornerRadii previewCornerRadii;
+        niricapture::ui::ScreenCornerRadii previewCornerRadii;
     };
 
     struct WindowArtifact {
@@ -141,7 +141,7 @@ class CaptureOverlay final : public QMainWindow, public hyprcapture::ui::Session
     bool hasHdrBackdrop(const MonitorArtifact& artifact) const;
     struct HdrMonitorBackdrop {
         QRect geometry;
-        std::unique_ptr<hyprcapture::ui::HdrBackdrop> surface;
+        std::unique_ptr<niricapture::ui::HdrBackdrop> surface;
         bool fp16Submitted = false, pqQueued = false;
     };
     std::vector<HdrMonitorBackdrop> m_hdrBackdrops;
@@ -150,8 +150,8 @@ class CaptureOverlay final : public QMainWindow, public hyprcapture::ui::Session
     bool m_hdrStartupWaiting = false;
     std::chrono::steady_clock::time_point m_hdrStartupDeadline{};
     friend class InPlaceEditorTest;
-    std::unique_ptr<hyprcapture::ui::HdrBackdrop> m_hdrEditBackdrop;
-    std::unique_ptr<hyprcapture::ui::HdrBackdrop> m_hdrEditCompositeBackdrop;
+    std::unique_ptr<niricapture::ui::HdrBackdrop> m_hdrEditBackdrop;
+    std::unique_ptr<niricapture::ui::HdrBackdrop> m_hdrEditCompositeBackdrop;
     qint64 m_hdrEditCacheKey = 0;
     qint64 m_hdrCompositeBaseKey = 0;
     QRegion m_hdrCompositePendingDamage;
@@ -164,13 +164,13 @@ class CaptureOverlay final : public QMainWindow, public hyprcapture::ui::Session
     void initializeOverlay(const QRect& overlayGeometry);
     bool requestActivation();
     void parseSessionJson(const QString& json);
-    void captureScreensBeforeOverlay(hyprcapture::ui::SessionLockGuard* lockGuard);
+    void captureScreensBeforeOverlay(niricapture::ui::SessionLockGuard* lockGuard);
     void ensureDesktopImage();
     QRect preferredOverlayLogicalGeometry() const;
     QScreen* screenForOverlayGeometry(const QRect& logicalGeometry) const;
-    void setMode(hyprcapture::CaptureMode mode);
+    void setMode(niricapture::CaptureMode mode);
     void updateToolbarControlsForMode();
-    void beginPendingConfirm(hyprcapture::CaptureMode mode);
+    void beginPendingConfirm(niricapture::CaptureMode mode);
     void clearPendingConfirm();
     void confirmPendingCapture();
     bool confirmBeforeCaptureEnabled() const;
@@ -200,12 +200,12 @@ class CaptureOverlay final : public QMainWindow, public hyprcapture::ui::Session
     void renderAndSaveCapture();
     void saveImage(const QImage& image,
                    const QImage& hdrImage,
-                   hyprcapture::ui::ClipboardSnapshotData clipboardSnapshot,
+                   niricapture::ui::ClipboardSnapshotData clipboardSnapshot,
                    const QString& outputPath,
                    const QString& restoreClipboardPath,
                    bool thumbnailStarted,
-                   hyprcapture::CaptureMode mode,
-                   hyprcapture::FilenameMetadata filenameMetadata);
+                   niricapture::CaptureMode mode,
+                   niricapture::FilenameMetadata filenameMetadata);
     QImage renderResultImage(bool hdr = false);
     QImage renderFallbackMonitor(const QScreen* screen) const;
     QImage renderDesktopRectAtDisplayResolution(const QRect& globalRect, bool hdr = false) const;
@@ -232,7 +232,7 @@ class CaptureOverlay final : public QMainWindow, public hyprcapture::ui::Session
     QRect fullscreenCaptureRect() const;
     bool perMonitorScreenshot() const;
     const MonitorArtifact* fullscreenMonitorArtifact(const QRect& geometry) const;
-    hyprcapture::ui::ScreenCornerRadii fullscreenPreviewCornerRadii(const QRect& localRect) const;
+    niricapture::ui::ScreenCornerRadii fullscreenPreviewCornerRadii(const QRect& localRect) const;
     QRect regionCaptureBounds() const;
     QRect localScreenRectAt(const QPoint& localPos) const;
     QRect selectionPaintBounds() const;
@@ -253,9 +253,9 @@ class CaptureOverlay final : public QMainWindow, public hyprcapture::ui::Session
     int monitorCount() const;
     bool hasMultipleMonitors() const;
     void hideOptionPopups();
-    hyprcapture::FullscreenScope currentFullscreenScope() const;
-    hyprcapture::WindowBackground currentWindowBackground() const;
-    hyprcapture::WindowBackground currentRecordBackground() const;
+    niricapture::FullscreenScope currentFullscreenScope() const;
+    niricapture::WindowBackground currentWindowBackground() const;
+    niricapture::WindowBackground currentRecordBackground() const;
     bool currentRecordTransparencyRequired() const;
     bool currentRecordAlphaRequested() const;
     QString currentRecordFormat() const;
@@ -263,14 +263,14 @@ class CaptureOverlay final : public QMainWindow, public hyprcapture::ui::Session
     int currentRecordFps() const;
     int currentRecordMaxSeconds() const;
     int currentRecordCountdownSeconds() const;
-    hyprcapture::RecordWindowBackend currentRecordBackend() const;
+    niricapture::RecordWindowBackend currentRecordBackend() const;
     void applyRecordDefaultsForCurrentBackground();
     QString recordOptionsConflict() const;
     QString recordOptionsWarning() const;
     void updateRecordOptionsVisibility();
     void updateRecordWarning();
-    hyprcapture::DecorationPolicy currentWindowBorder() const;
-    hyprcapture::DecorationPolicy currentWindowShadow() const;
+    niricapture::DecorationPolicy currentWindowBorder() const;
+    niricapture::DecorationPolicy currentWindowShadow() const;
     QRect windowFrameGeometry(const WindowArtifact& window) const;
     QRect windowSelectionGeometry(const WindowArtifact& window) const;
     bool hasOverviewSelectionGeometry(const WindowArtifact& window) const;
@@ -291,7 +291,7 @@ class CaptureOverlay final : public QMainWindow, public hyprcapture::ui::Session
     WindowArtifact* selectedWindow();
     const WindowArtifact* selectedWindow() const;
     const WindowArtifact* filenameWindow() const;
-    hyprcapture::FilenameMetadata resolvedFilenameMetadata() const;
+    niricapture::FilenameMetadata resolvedFilenameMetadata() const;
     bool windowCaptureAvailable() const;
     void updateStatus();
     void relayoutToolbar();
@@ -301,8 +301,8 @@ class CaptureOverlay final : public QMainWindow, public hyprcapture::ui::Session
     void fadeOutThen(std::function<void()> finished);
     void runOverlayFade(double start, double end, std::function<void()> finished);
 
-    hyprcapture::CaptureDefaults m_defaults;
-    hyprcapture::CaptureMode     m_mode;
+    niricapture::CaptureDefaults m_defaults;
+    niricapture::CaptureMode     m_mode;
     bool                      m_quick = false;
     bool                      m_record = false;
     bool                      m_recordActive = false;
@@ -311,12 +311,12 @@ class CaptureOverlay final : public QMainWindow, public hyprcapture::ui::Session
     QImage                    m_scrollOriginal, m_scrollFirstFrame, m_scrollHdrOriginal, m_scrollSdrImage;
     float                     m_scrollReferenceNits = 203;
     QRect                     m_scrollGeometry;
-    hyprcapture::ui::ScrollLayout m_scrollLayout;
+    niricapture::ui::ScrollLayout m_scrollLayout;
     QString                   m_recordError;
     bool                      m_sessionDecoded = false;
     bool                      m_regionCaptureAvailable = false;
     int                       m_scrollSessionVersion = 0;
-    hyprcapture::ui::ScrollCaptureController* m_scrollController = nullptr;
+    niricapture::ui::ScrollCaptureController* m_scrollController = nullptr;
     bool                      m_hymissionOverviewSession = false;
     bool                      m_hymissionStageSession = false;
     bool                      m_hymissionCaptureInputSuppressed = false;
@@ -410,7 +410,7 @@ class CaptureOverlay final : public QMainWindow, public hyprcapture::ui::Session
     bool         m_windowCycleActive = false;
     int          m_windowCyclePosition = -1;
     std::vector<int> m_windowCycleCandidates;
-    hyprcapture::ui::WindowWheelStepState m_windowWheelStepState;
+    niricapture::ui::WindowWheelStepState m_windowWheelStepState;
     std::vector<MonitorArtifact> m_monitorArtifacts;
     std::vector<WindowArtifact>  m_windowArtifacts;
 };

@@ -4,7 +4,7 @@
 #include <QImage>
 #include <QString>
 
-namespace hyprcapture::ui {
+namespace niricapture::ui {
 struct CaptureOutputResult {
     QString savedPath;
     QString saveError;
@@ -32,4 +32,4 @@ struct CaptureSave {
     QString error;
     bool save();
 };
-} // namespace hyprcapture::ui
+} // namespace niricapture::ui

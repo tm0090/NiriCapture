@@ -1,6 +1,6 @@
 #pragma once
 #include "shared/config.hpp"
-namespace hyprcapture::shot {
+namespace niricapture::shot {
 inline void applyOverrides(CaptureDefaults& defaults) {
     defaults.save = false;
     defaults.clipboard = false;

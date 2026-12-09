@@ -14,7 +14,7 @@
 
 extern HANDLE g_pluginHandle;
 
-namespace hyprcapture {
+namespace niricapture {
 
 struct LaunchResult;
 
@@ -62,4 +62,4 @@ void cleanupCompositorArtifacts(const CaptureSession& session);
 void shutdownArtifactCapture();
 void abortArtifactCapture();
 
-} // namespace hyprcapture
+} // namespace niricapture

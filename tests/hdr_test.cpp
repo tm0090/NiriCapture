@@ -11,15 +11,15 @@
 #include <chrono>
 #include <cstring>
 #include <algorithm>
-#ifdef HYPRCAPTURE_HAVE_ULTRAHDR
+#ifdef NIRICAPTURE_HAVE_ULTRAHDR
 #include <ultrahdr_api.h>
 #include <QFile>
 #include <QImageReader>
 #endif
-using namespace hyprcapture;
+using namespace niricapture;
 int main(int argc, char** argv) {
     QApplication app(argc, argv);
-#ifdef HYPRCAPTURE_HAVE_ULTRAHDR
+#ifdef NIRICAPTURE_HAVE_ULTRAHDR
     if (argc >= 3 && std::strcmp(argv[1], "--inspect-file") == 0) {
         QFile file(QString::fromLocal8Bit(argv[2]));
         if (!file.open(QIODevice::ReadOnly)) return 2;
@@ -139,7 +139,7 @@ int main(int argc, char** argv) {
     QString error;
     const auto path = directory.filePath("test.heic");
     assert(!ui::saveHdrHeic(sdr, path, &error)); // never promote an 8-bit input to HDR
-#ifdef HYPRCAPTURE_HAVE_ULTRAHDR
+#ifdef NIRICAPTURE_HAVE_ULTRAHDR
     if (ui::hdrHeicAvailable()) {
         // Include HDR saturated primaries, P3 green and gray highlights. A
         // gray-only test cannot detect matrix or gain-map color-space errors.

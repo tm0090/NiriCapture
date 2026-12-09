@@ -2,7 +2,7 @@
 #include <QImage>
 #include <QString>
 #include <functional>
-namespace hyprcapture::ui {
+namespace niricapture::ui {
 // Process-local output sink. Only explicitly opted-in helpers use it.
 void enableShotResult(int fd);
 bool shotResultEnabled();

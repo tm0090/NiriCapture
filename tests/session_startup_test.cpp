@@ -18,8 +18,8 @@ void require(bool ok, const char* message) {
 }
 
 int main(int argc, char** argv) {
-    using namespace hyprcapture;
-    const std::string path = "/tmp/hyprcapture-1000/test/session.json";
+    using namespace niricapture;
+    const std::string path = "/tmp/niricapture-1000/test/session.json";
     if (argc == 2 && std::string_view(argv[1]) == "--receive") {
         const auto received = receiveStartupPath(STDIN_FILENO);
         return received == path ? 0 : 1;

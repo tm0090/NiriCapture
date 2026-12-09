@@ -35,7 +35,7 @@ int main() {
     WeakManager registered;
     int registrations = 0, rules = 0, updates = 0;
     const auto restore = [&] {
-        hyprcapture::registerForConfigManager(registered, manager, [&] {
+        niricapture::registerForConfigManager(registered, manager, [&] {
             assert(manager->functions == 0 && manager->values == 0); // no collisions
             manager->functions = 16;
             manager->values = 1;
@@ -45,7 +45,7 @@ int main() {
     const auto installRule = [&] { rules = 1; ++updates; };
     restore();
     installRule();
-    hyprcapture::ConfigReloadListeners<Listener> listeners;
+    niricapture::ConfigReloadListeners<Listener> listeners;
     listeners.listen(events, restore, installRule);
     const auto reload = [&] {
         events.preReload.emit();

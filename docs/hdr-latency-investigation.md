@@ -53,10 +53,10 @@ HDR 接收映射 0.028 ms；HDR 缩略图 PQ 3.67 ms，不含 Wayland 上传。F
 
 **桌面实测需你执行脚本。** 本阶段没有重载/卸载插件、没有修改 Hyprland 配置。初次核对的模块是临时 `hc-touchpad.so`，而非 hyprpm 缓存；结束时另一个同名二进制也出现于映射中，注册 handle 未变，脚本保存已知原模块并校验 handle/哈希。不能把本工作树构建当作现有插件实测。
 
-请在可以短暂切换插件时，先查看 [`state.json`](~/.cache/hyprcapture-hdr-phase1-20261013-final/state.json)、[`activate.sh`](~/.cache/hyprcapture-hdr-phase1-20261013-final/activate.sh)、[`restore.sh`](~/.cache/hyprcapture-hdr-phase1-20261013-final/restore.sh)，关闭覆盖层后自行运行 activate；测完自行 restore。它们保存原二进制和 helper/timing 设置，不编辑配置文件。当前状态若已变化，重新 prepare。
+请在可以短暂切换插件时，先查看 [`state.json`](~/.cache/niricapture-hdr-phase1-20261013-final/state.json)、[`activate.sh`](~/.cache/niricapture-hdr-phase1-20261013-final/activate.sh)、[`restore.sh`](~/.cache/niricapture-hdr-phase1-20261013-final/restore.sh)，关闭覆盖层后自行运行 activate；测完自行 restore。它们保存原二进制和 helper/timing 设置，不编辑配置文件。当前状态若已变化，重新 prepare。
 
 ```sh
-tools/hdr-latency/measure-live.py --out "$HOME/.cache/hyprcapture-hdr-phase1-20261013-final" --record hdr-window --seconds 30
+tools/hdr-latency/measure-live.py --out "$HOME/.cache/niricapture-hdr-phase1-20261013-final" --record hdr-window --seconds 30
 ```
 
 录制后手动截图、选同一目标、滚动一次并取消。交替测 hdr-window、hdr-region、hdr-window-png、sdr-window、sdr-region，各至少 5 次；显示器模式由你切换。窗口分别立即滚动和等 1 秒，分离预热。记录实际二进制/显示模式及输入→首个有效缩略图 Paint 入口；**这仍不是显示扫描输出**。完整复现/恢复步骤见 [tools README](../tools/hdr-latency/README.md)。

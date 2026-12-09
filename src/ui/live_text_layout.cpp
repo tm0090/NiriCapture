@@ -7,7 +7,7 @@
 #include <limits>
 #include <iterator>
 
-namespace hyprcapture::ui {
+namespace niricapture::ui {
 namespace {
 double distance(QPointF p, const QPainterPath& path) {
     if (path.contains(p)) return 0;
@@ -271,4 +271,4 @@ QPainterPath LiveTextLayout::selection(int anchor, int caret) const {
     }
     return selected;
 }
-} // namespace hyprcapture::ui
+} // namespace niricapture::ui

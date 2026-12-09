@@ -13,7 +13,7 @@
 #include <nlohmann/json.hpp>
 #include <stdexcept>
 
-namespace hyprcapture {
+namespace niricapture {
 namespace {
 using Json = nlohmann::json;
 
@@ -851,4 +851,4 @@ OcrCopyResult ocrCopyText(const std::vector<OcrResult>& results) {
 
 std::string joinOcrText(const std::vector<OcrResult>& results) { return ocrCopyText(results).text; }
 
-} // namespace hyprcapture
+} // namespace niricapture

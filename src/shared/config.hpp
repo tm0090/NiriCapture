@@ -6,7 +6,7 @@
 #include <string>
 #include <string_view>
 
-namespace hyprcapture {
+namespace niricapture {
 
 enum class CaptureMode { Fullscreen, Region, Window };
 enum class FullscreenScope { All, Current, PerMonitor };
@@ -159,4 +159,4 @@ std::string formatScreenshotNotificationTemplate(std::string_view notificationTe
                                                  std::string_view filename,
                                                  std::string_view path);
 
-} // namespace hyprcapture
+} // namespace niricapture

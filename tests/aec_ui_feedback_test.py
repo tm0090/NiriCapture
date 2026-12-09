@@ -6,14 +6,14 @@ import subprocess
 import sys
 import tempfile
 
-with tempfile.TemporaryDirectory(prefix="hyprcapture-aec-ui-") as directory:
+with tempfile.TemporaryDirectory(prefix="niricapture-aec-ui-") as directory:
     root = pathlib.Path(directory)
-    executable = root / "hyprcapture-sound-ui-test"
+    executable = root / "niricapture-sound-ui-test"
     shutil.copy2(sys.argv[1], executable)
-    worker = root / "hyprcapture-aec"
+    worker = root / "niricapture-aec"
     worker.write_text("#!" + sys.executable + "\n" + '''
 import json, os, sys, time
-outcome = os.environ.get("HYPRCAPTURE_TEST_AEC_OUTCOME", "failed")
+outcome = os.environ.get("NIRICAPTURE_TEST_AEC_OUTCOME", "failed")
 if sys.argv[1] == "--install":
     time.sleep(.15)
     if outcome == "crash":
@@ -31,4 +31,4 @@ print(json.dumps(result))
 ''')
     worker.chmod(0o700)
     subprocess.run([str(executable)], check=True, timeout=20,
-                   env=dict(os.environ, QT_QPA_PLATFORM="offscreen", HYPRCAPTURE_TEST_AEC_FEEDBACK="1"))
+                   env=dict(os.environ, QT_QPA_PLATFORM="offscreen", NIRICAPTURE_TEST_AEC_FEEDBACK="1"))

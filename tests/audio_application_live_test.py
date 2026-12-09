@@ -1,6 +1,6 @@
 """Optional real PipeWire integration test; leaves host defaults unchanged."""
 import os, tempfile, pathlib, subprocess as sp, time, json, array, math, sys
-root=pathlib.Path(tempfile.mkdtemp(prefix='hyprcapture-sound-live-'))
+root=pathlib.Path(tempfile.mkdtemp(prefix='niricapture-sound-live-'))
 print(root,flush=True)
 (root/'pulse.conf').write_text('''context.spa-libs = { audio.convert.* = audioconvert/libspa-audioconvert support.* = support/libspa-support }
 context.modules = [
@@ -24,7 +24,7 @@ try:
   if server.poll() is not None: raise RuntimeError((root/'pulse.log').read_text())
   time.sleep(.05)
  suffix=str(os.getpid()); out='hc_sound_'+suffix; mic='hc_mic_'+suffix; source='hc_input_'+suffix
- output_module=cmd('pactl','load-module','module-null-sink','sink_name='+out,'sink_properties=device.description=HyprCapture_Test_Output')
+ output_module=cmd('pactl','load-module','module-null-sink','sink_name='+out,'sink_properties=device.description=NiriCapture_Test_Output')
  time.sleep(.5)
  cmd('pactl','load-module','module-remap-source','master='+out+'.monitor','source_name='+source)
  import select

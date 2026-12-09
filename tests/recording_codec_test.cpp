@@ -5,12 +5,12 @@
 #include <string>
 #include <vector>
 
-using hyprcapture::selectRecordingCodec;
+using niricapture::selectRecordingCodec;
 
 int main(int argc, char** argv) {
     // Also expose the production candidate order for manual hardware probes.
     if (argc == 3) {
-        for (const auto& codec : hyprcapture::recordingCodecCandidates("auto", std::stoi(argv[1]), std::stoi(argv[2])))
+        for (const auto& codec : niricapture::recordingCodecCandidates("auto", std::stoi(argv[1]), std::stoi(argv[2])))
             std::cout << codec << '\n';
         return 0;
     }

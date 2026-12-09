@@ -12,7 +12,7 @@
 #include <sstream>
 #include <utility>
 
-namespace hyprcapture {
+namespace niricapture {
 namespace {
 
 std::string normalized(std::string_view value) {
@@ -255,7 +255,7 @@ RecordWindowBackend parseRecordWindowBackend(std::string_view value, RecordWindo
     const auto v = normalized(value);
     if (v == "auto" || v == "automatic")
         return RecordWindowBackend::Auto;
-    if (v == "compositor" || v == "hyprcapture" || v == "exact")
+    if (v == "compositor" || v == "niricapture" || v == "exact")
         return RecordWindowBackend::Compositor;
     if (v == "gsr-visible" || v == "visible-gsr" || v == "gsr" || v == "region")
         return RecordWindowBackend::GsrVisible;
@@ -544,4 +544,4 @@ std::string formatScreenshotNotificationTemplate(std::string_view notificationTe
     return value;
 }
 
-} // namespace hyprcapture
+} // namespace niricapture

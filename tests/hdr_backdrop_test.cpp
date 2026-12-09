@@ -13,7 +13,7 @@
 #include <cstdio>
 #include <limits>
 
-using namespace hyprcapture;
+using namespace niricapture;
 static float pqNits(unsigned code) {
   constexpr double m1 = 2610.0 / 16384, m2 = 2523.0 / 32, c1 = 3424.0 / 4096,
                    c2 = 2413.0 / 128, c3 = 2392.0 / 128;
@@ -56,7 +56,7 @@ public:
     resize(512, 256);
     winId();
     auto *layer = LayerShellQt::Window::get(windowHandle());
-    layer->setScope("hyprcapture-hdr-live-test");
+    layer->setScope("niricapture-hdr-live-test");
     layer->setLayer(LayerShellQt::Window::LayerOverlay);
     layer->setAnchors(
         LayerShellQt::Window::Anchors{LayerShellQt::Window::AnchorTop} |
@@ -188,7 +188,7 @@ int main(int argc, char **argv) {
   // Unsupported HDR must leave no repeating timer, even if the consumer keeps
   // its failed backdrop alive alongside the SDR fallback.
   if (auto unavailable = ui::HdrBackdrop::unavailableForTest(&parent)) {
-    const auto timers = app.findChildren<QTimer *>("hyprcaptureHdrDrain");
+    const auto timers = app.findChildren<QTimer *>("niricaptureHdrDrain");
     assert(timers.size() == 1);
     QPointer<QTimer> timer = timers.front();
     assert(timer->isActive());
@@ -198,7 +198,7 @@ int main(int argc, char **argv) {
     assert(!timer || !timer->isActive());
   }
   if (auto abandoned = ui::HdrBackdrop::unavailableForTest(&parent)) {
-    const auto timers = app.findChildren<QTimer *>("hyprcaptureHdrDrain");
+    const auto timers = app.findChildren<QTimer *>("niricaptureHdrDrain");
     QPointer<QTimer> timer = timers.back();
     assert(timer->isActive());
     abandoned.reset();

@@ -9,7 +9,7 @@
 #include <QWidget>
 #include <thread>
 
-namespace hyprcapture::ui {
+namespace niricapture::ui {
 
 // A display/input layer only. The annotation canvas and its history stay owned
 // by AnnotationEditor; recognition never sees its composited annotation output.
@@ -90,4 +90,4 @@ class LiveTextLayer final : public QWidget {
     qreal m_toastOpacity = 0, m_toastSlide = 0;
     QVariantAnimation m_dimAnimation, m_scanAnimation, m_phaseAnimation, m_copyAnimation, m_toastAnimation, m_shakeAnimation;
 };
-} // namespace hyprcapture::ui
+} // namespace niricapture::ui

@@ -6,7 +6,7 @@
 #include <filesystem>
 #include <stop_token>
 
-namespace hyprcapture {
+namespace niricapture {
 
 struct OcrCommand {
     std::vector<std::string> argv;
@@ -23,4 +23,4 @@ OcrCommand splitOcrCommand(std::string_view command, std::string_view image);
 // mode=off is an error. Never call from the compositor/UI event thread.
 OcrResponse runOcrEngine(const std::filesystem::path& png, const OcrConfig& config, std::stop_token stop = {}, bool ignoreApiCache = false);
 
-} // namespace hyprcapture
+} // namespace niricapture
