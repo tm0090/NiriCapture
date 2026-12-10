@@ -289,7 +289,7 @@ std::string uiPath(const std::string& overridePath) {
     return "niricapture-ui";
 }
 
-int launchUi(const std::string& ui, const Json& session, bool dryRun) {
+int launchUi(const std::string& ui, const Json& session, bool dryRun, bool quickCapture = false) {
     const auto json = session.dump(-1, ' ', false, Json::error_handler_t::replace);
     if (dryRun) {
         std::cout << json << '\n';
@@ -297,6 +297,11 @@ int launchUi(const std::string& ui, const Json& session, bool dryRun) {
     }
 
     std::vector<std::string> args{ui, "--session-json", json};
+    // A window capture is already complete once the picker returns, so skip the
+    // selection overlay and open the annotation editor directly. On niri that
+    // editor is where the capture waits for the user to save or cancel.
+    if (quickCapture)
+        args.push_back("--quick");
     std::vector<char*> argv;
     argv.reserve(args.size() + 1);
     for (auto& arg : args)
@@ -500,7 +505,7 @@ int main(int argc, char** argv) {
         };
         const auto session = sessionJson("fullscreen", "fix",
             {monitorJson(canvas, path, imageWidth, imageHeight)}, {}, metadata, 0);
-        return launchUi(ui, session, dryRun);
+        return launchUi(ui, session, dryRun, true);
     }
 
     std::vector<Json> monitors;

@@ -2180,7 +2180,7 @@ AnnotationEditor::AnnotationEditor(QWidget* parent) : QWidget(parent), m_impl(st
     if (savedColor.isValid())
         ui.canvas->color = savedColor;
     ui.canvas->strokeWidth = std::clamp(ui.settings->value("width", 4).toInt(), 1, 24);
-    ui.dark = ui.settings->value("dark", QApplication::palette().color(QPalette::Window).lightness() < 128).toBool();
+    ui.dark = ui.settings->value("dark", true).toBool();
     ui.toolbar = new ToolbarFrame(this);
     ui.toolbar->setObjectName("annotationToolbar");
     ui.variantPanel = new ToolbarFrame(this);

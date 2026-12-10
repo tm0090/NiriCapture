@@ -41,9 +41,11 @@
 #include <functional>
 #include <QPaintEvent>
 #include <QPainter>
+#include <QPalette>
 #include <QPixmap>
 #include <QProcess>
 #include <QScreen>
+#include <QStyleHints>
 #include <QTimer>
 #include <QWidget>
 
@@ -100,6 +102,43 @@ bool flagValue(const QCommandLineParser& parser, const QString& name, bool fallb
     if (value.isEmpty())
         return fallback;
     return value != "0" && value != "false";
+}
+
+// NiriCapture ships a dark interface regardless of the desktop palette so the
+// overlay toolbar and annotation editor look consistent everywhere. Users can
+// still switch the annotation editor to its light theme from the toolbar.
+void applyDarkDefaultTheme() {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+    if (auto* hints = QGuiApplication::styleHints())
+        hints->setColorScheme(Qt::ColorScheme::Dark);
+#endif
+
+    QPalette palette = QApplication::palette();
+    const QColor window(0x22, 0x2b, 0x36);
+    const QColor surface(0x1b, 0x23, 0x2c);
+    const QColor text(0xe9, 0xf0, 0xf6);
+    const QColor muted(0x9b, 0xa9, 0xb7);
+    const QColor accent(0x5a, 0xa0, 0xe6);
+    palette.setColor(QPalette::Window, window);
+    palette.setColor(QPalette::WindowText, text);
+    palette.setColor(QPalette::Base, surface);
+    palette.setColor(QPalette::AlternateBase, window);
+    palette.setColor(QPalette::Text, text);
+    palette.setColor(QPalette::Button, window);
+    palette.setColor(QPalette::ButtonText, text);
+    palette.setColor(QPalette::BrightText, Qt::white);
+    palette.setColor(QPalette::ToolTipBase, window);
+    palette.setColor(QPalette::ToolTipText, text);
+    palette.setColor(QPalette::Highlight, accent);
+    palette.setColor(QPalette::HighlightedText, Qt::white);
+    palette.setColor(QPalette::Link, accent.lighter(115));
+    palette.setColor(QPalette::PlaceholderText, muted);
+    palette.setColor(QPalette::Disabled, QPalette::WindowText, muted.darker(120));
+    palette.setColor(QPalette::Disabled, QPalette::Text, muted.darker(120));
+    palette.setColor(QPalette::Disabled, QPalette::ButtonText, muted.darker(120));
+    palette.setColor(QPalette::Disabled, QPalette::Highlight, window.lighter(115));
+    palette.setColor(QPalette::Disabled, QPalette::HighlightedText, muted);
+    QApplication::setPalette(palette);
 }
 
 bool hasArgument(int argc, char** argv, const char* name) {
@@ -892,6 +931,7 @@ int main(int argc, char** argv) {
     niricapture::ui::traceTiming(QStringLiteral("ui.entry"));
     niricapture::ui::SessionLockApplication app(argc, argv);
     QApplication::setApplicationName("niricapture-ui");
+    applyDarkDefaultTheme();
     niricapture::ui::traceTiming(QStringLiteral("ui.app_ready"));
 
     QCommandLineParser parser;
