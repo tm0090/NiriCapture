@@ -32,28 +32,49 @@ curl -fsSL https://raw.githubusercontent.com/tm0090/NiriCapture/main/install-int
 ```
 
 The interactive installer:
-- Detects Arch/Fedora (others easily extensible)
-- Prompts to install runtime dependencies (grim, wl-clipboard, Qt6, LayerShellQt, OpenCV)
-- Checks for existing installation and offers update if newer version available
+- Detects Arch Linux and Fedora (including derivatives)
+- Installs only the runtime packages that are missing
+  (grim, wl-clipboard, Qt6, LayerShellQt, OpenCV)
+- Tracks the installed release tag, so update checks are reliable
+- Downloads the release assets to a temporary directory, verifies their
+  SHA-256 checksums, and only then replaces the installed binaries
 - Installs to `~/.local/bin` (or `$PREFIX/bin` if set)
-- Supports clean uninstall (binaries + optional config/runtime dirs)
+- Supports clean uninstall (binaries + optional config/cache/runtime data)
 
 Non-interactive usage:
 ```sh
-# Install/update without prompts
+# Install/update without prompts (skips if already up to date)
 ./install-interactive.sh --install
 
-# Uninstall
+# Force a reinstall of the latest release
+./install-interactive.sh --force
+
+# Runtime dependencies only
+./install-interactive.sh --deps
+
+# Build dependencies (for building from source)
+./install-interactive.sh --build-deps
+
+# Remove binaries and release metadata
 ./install-interactive.sh --uninstall
 
-# Install build dependencies (for building from source)
-./install-interactive.sh --build-deps
+# Remove binaries plus config, cache and runtime data
+./install-interactive.sh --purge
+```
+
+Install to a custom prefix (defaults to `~/.local`, or `/usr/local` as root):
+```sh
+PREFIX=/opt/niricapture ./install-interactive.sh --install
 ```
 
 Add to PATH if needed:
 ```sh
 export PATH="$HOME/.local/bin:$PATH"
 ```
+
+On distributions other than Arch/Fedora the binaries can still be installed, but
+the installer will not install packages automatically; install the
+[requirements](#requirements) first.
 
 ## Requirements
 
