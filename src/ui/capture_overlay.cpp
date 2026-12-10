@@ -4014,7 +4014,7 @@ void CaptureOverlay::keyPressEvent(QKeyEvent* event) {
     }
     if (event->key() == Qt::Key_Escape) {
         cancelCapture();
-    } else if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
+    } else if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter || event->key() == Qt::Key_Space) {
         if (pendingConfirmActive()) {
             confirmPendingCapture();
             return;

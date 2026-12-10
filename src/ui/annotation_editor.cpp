@@ -776,6 +776,7 @@ class AnnotationCanvas final : public QWidget {
     std::function<void()> changed;
     std::function<void()> viewChanged;
     std::function<void(const QRect&)> captureRectChanged;
+    std::function<void()> confirmRequested;
     QRect resizeBounds;
 
     bool scrollEnabled=false, liveScroll=false, annotationsReady=true;
@@ -1246,6 +1247,7 @@ class AnnotationCanvas final : public QWidget {
         }
         if (event->button() == Qt::MiddleButton || (event->button() == Qt::LeftButton && m_spaceDown)) {
             m_panning = true;
+            m_spacePanned = true;
             m_pointerOrigin = event->position();
             m_panBefore = m_pan;
             setCursor(Qt::ClosedHandCursor);
@@ -1470,6 +1472,7 @@ class AnnotationCanvas final : public QWidget {
         if (textLayerOn && event->key() != Qt::Key_Space) { event->accept(); return; }
         if (event->key() == Qt::Key_Space && !event->isAutoRepeat()) {
             m_spaceDown = true;
+            m_spacePanned = false;
             setCursor(Qt::OpenHandCursor);
             event->accept();
             return;
@@ -1495,9 +1498,12 @@ class AnnotationCanvas final : public QWidget {
 
     void keyReleaseEvent(QKeyEvent* event) override {
         if (event->key() == Qt::Key_Space) {
+            const bool tap = m_spaceDown && !m_panning && !m_spacePanned && !textLayerOn;
             m_spaceDown = false;
+            m_spacePanned = false;
             if (!m_panning)
                 setCursor(tool == Tool::Select ? Qt::ArrowCursor : Qt::CrossCursor);
+            if (tap && confirmRequested) confirmRequested();
             event->accept();
             return;
         }
@@ -1562,6 +1568,7 @@ class AnnotationCanvas final : public QWidget {
     int m_fitBottomInset = 74;
     bool m_fitToViewport = false;
     bool m_spaceDown = false;
+    bool m_spacePanned = false;
     bool m_panning = false;
 
     QTransform imageTransform() const {
@@ -2142,7 +2149,7 @@ struct AnnotationEditor::Impl {
         actionLabel(undo, owner->tr("Undo"), "Z");
         actionLabel(redo, owner->tr("Redo"), "X");
         actionLabel(save, owner->tr("Save"), {});
-        actionLabel(confirm, owner->tr("Capture"), "Enter");
+        actionLabel(confirm, owner->tr("Capture"), "Space / Enter");
         actionLabel(cancel, owner->tr("Cancel"), "Esc");
         actionLabel(pin, owner->tr("Pin"), "P");
         actionLabel(clear, owner->tr("Clear"), {});
@@ -2166,6 +2173,7 @@ AnnotationEditor::AnnotationEditor(QWidget* parent) : QWidget(parent), m_impl(st
     setAttribute(Qt::WA_TranslucentBackground);
     auto& ui = *m_impl;
     ui.canvas = new AnnotationCanvas(this);
+    setFocusProxy(ui.canvas);
     ui.liveText = new niricapture::ui::LiveTextLayer(ui.canvas);
     ui.settings = new QSettings(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/niricapture/editor.ini", QSettings::IniFormat, this);
     const QColor savedColor(ui.settings->value("color", "#ff5252").toString());
@@ -2367,6 +2375,12 @@ AnnotationEditor::AnnotationEditor(QWidget* parent) : QWidget(parent), m_impl(st
     ui.canvas->scrollRequested = [this](QPointF p,double d,int discrete,bool finger,bool inverted) { emit scrollRequested(p,d,discrete,finger,inverted); };
     ui.canvas->viewChanged = [this] { m_impl->syncOcrView(); m_impl->positionToolbar(); emit imageDisplayGeometryChanged(); };
     ui.canvas->captureRectChanged = [this](const QRect& rect) { emit captureRectChangeRequested(rect); };
+    ui.canvas->confirmRequested = [this] {
+        if ((m_impl->textPanel && m_impl->textPanel->isVisible()) || QApplication::activeModalWidget() ||
+            qobject_cast<QSpinBox*>(QApplication::focusWidget()) || qobject_cast<QPlainTextEdit*>(QApplication::focusWidget()))
+            return;
+        m_impl->confirm->click();
+    };
     ui.canvas->pressed = [this] { m_impl->closePanels(); };
     ui.canvas->requestText = [this](const Annotation& existing, const QTransform& transform, std::function<void(std::optional<Annotation>, bool)> completed) {
         m_impl->closePanels();
