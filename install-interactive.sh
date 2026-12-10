@@ -666,6 +666,8 @@ main() {
     esac
 }
 
-if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+# Run main when executed directly or piped to bash (`curl | bash`), but not
+# when this file is sourced by another script.
+if [[ -z "${BASH_SOURCE[0]:-}" || "${BASH_SOURCE[0]}" == "$0" ]]; then
     main "$@"
 fi
