@@ -293,6 +293,9 @@ class CaptureOverlay final : public QMainWindow, public niricapture::ui::Session
     const WindowArtifact* filenameWindow() const;
     niricapture::FilenameMetadata resolvedFilenameMetadata() const;
     bool windowCaptureAvailable() const;
+#ifdef NIRICAPTURE_NIRI_ONLY
+    void launchNiriWindowPicker();
+#endif
     void updateStatus();
     void relayoutToolbar();
     void showThumbnail(const QString& previewPath, const QString& targetPath, const QString& restoreClipboardPath, const QImage& hdrPreview = {}, const QImage& fullImage = {});

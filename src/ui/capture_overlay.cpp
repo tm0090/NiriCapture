@@ -75,6 +75,7 @@
 #include <QRegularExpression>
 #include <QScreen>
 #include <QSizePolicy>
+#include <QStandardPaths>
 #include <QStringList>
 #include <QStyleHints>
 #include <QSvgRenderer>
@@ -635,6 +636,16 @@ DispatchCommandResult dispatchWindowCapture(const QString& requestPath) {
 
     return evalNiricaptureLuaFunction(QStringLiteral("window_capture"), requestPath);
 }
+
+#ifdef NIRICAPTURE_NIRI_ONLY
+QString niricaptureLauncherPath() {
+    const QFileInfo uiApp(QCoreApplication::applicationFilePath());
+    const QFileInfo sibling(uiApp.dir().filePath(QStringLiteral("niricapture")));
+    if (sibling.exists() && sibling.isFile() && sibling.isExecutable())
+        return sibling.absoluteFilePath();
+    return QStandardPaths::findExecutable(QStringLiteral("niricapture"));
+}
+#endif
 
 DispatchCommandResult dispatchRecordingStop() {
     return evalNiricaptureLuaFunction(QStringLiteral("record_stop"));
@@ -2005,6 +2016,15 @@ void CaptureOverlay::buildToolbar() {
         connect(button, &QPushButton::clicked, this, [this, mode] {
             if (m_editing && m_mode == mode)
                 return;
+#ifdef NIRICAPTURE_NIRI_ONLY
+            // Niri does not expose window geometry to clients, so window mode
+            // has to go through the compositor's own picker and capture path.
+            if (mode == niricapture::CaptureMode::Window && !windowCaptureAvailable()) {
+                qWarning("niricapture: window mode clicked without artifacts; relaunching picker");
+                launchNiriWindowPicker();
+                return;
+            }
+#endif
             const bool wasEditing = m_editing;
             const bool wasActiveMode = m_mode == mode;
             setMode(mode);
@@ -4562,6 +4582,28 @@ bool CaptureOverlay::hydrateWindowArtifact(WindowArtifact& window) {
 bool CaptureOverlay::windowCaptureAvailable() const {
     return !m_windowArtifacts.empty();
 }
+
+#ifdef NIRICAPTURE_NIRI_ONLY
+void CaptureOverlay::launchNiriWindowPicker() {
+    const QString launcher = niricaptureLauncherPath();
+    qWarning("niricapture: launching window picker via %s", qPrintable(launcher));
+    if (launcher.isEmpty()) {
+        m_recordError = tr("Could not start window capture");
+        updateStatus();
+        return;
+    }
+
+    // Let this overlay leave the screen before the compositor picker opens so
+    // the toolbar click's release cannot be mistaken for a picker click.
+    m_finishing = true;
+    hide();
+    QTimer::singleShot(250, this, [launcher] {
+        if (!QProcess::startDetached(launcher, {QStringLiteral("window")}))
+            qWarning("NiriCapture: could not launch %s", qPrintable(launcher));
+        qApp->quit();
+    });
+}
+#endif
 
 bool CaptureOverlay::windowWheelSelectionEnabled() const {
     if (!m_defaults.windowWheelScroll)
